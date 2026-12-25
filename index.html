@@ -259,7 +259,7 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #shop .item canvas{width:100%;height:auto;display:block;border-radius:12px;background:#12062e99}
 #shop .item b{display:block;font:400 18px Lil,sans-serif;margin-top:6px}#shop .item small{display:block;font:600 11px Fred,sans-serif;opacity:.85;text-transform:uppercase;margin-bottom:6px}
 #shop .r0{background:linear-gradient(#4db8ff,#1f6fd0)}#shop .r1{background:linear-gradient(#c479ff,#6d2bc4)}#shop .r2{background:linear-gradient(#ffc24a,#e06b12)}
-#shop .item button{width:100%;height:38px;border-radius:19px;border:3px solid #fff;background:linear-gradient(#9cf05a,#3fae2c);color:#fff;font:17px Lil,sans-serif;text-shadow:0 2px 0 #0006;padding:0}
+#shop .item button{width:100%;height:38px;border-radius:8px;border:3px solid #fff;background:linear-gradient(#9cf05a,#3fae2c);color:#fff;font:17px Lil,sans-serif;text-shadow:0 2px 0 #0006;padding:0}
 #shop .item button.own{background:linear-gradient(#8f9bd8,#59649f)}#shop .item button.sure{background:linear-gradient(#ffd84a,#f08c00)}
 #shop .item.shake{animation:shake .12s linear 3}
 #tbtns button{border:4px solid #fff;color:#fff;font-family:Lil,sans-serif;text-shadow:0 3px 0 #0005;padding:0}
@@ -743,6 +743,7 @@ function build(){
  out=null;if(A.theme==='outback')outSetup();
  west=null;if(A.theme==='west')westSetup();
  kit=null;if(A.theme==='kitchen')kitSetup();
+ coinSetup();
  if(A.theme==='ice')ocean();
  world.traverse(o=>{if(o.isMesh&&o.geometry.type!=='PlaneGeometry'&&!o.material.transparent){o.castShadow=true;o.receiveShadow=false}});
  $('aura').className=A.theme==='ice'?'v0':'';{const g=$('gsnow');g.textContent='';if(A.theme==='ice'&&vari<2)for(let i=0;i<16;i++){const f=document.createElement('i'),z=2+rnd(4);f.style.cssText='left:'+rnd(100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(vari===2?3+rnd(3):7+rnd(7))+'s;animation-delay:-'+rnd(14)+'s';g.append(f)}}
@@ -1317,6 +1318,23 @@ function westBall(b,h){
    if(k.fuse<=0){k.fuse=2.2;k.tick=0;say('LIT!',.6);sfx('serve')}else sfx('wall')}}
 }
 
+// ---------- one coin to win on every level ----------
+let coin=null,coinPic=null;
+const coinKey=()=>key(level*3+vari);
+function coinArt(){if(coinPic)return coinPic;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+ const disc=(r,f)=>{x.fillStyle=f;x.beginPath();x.arc(64,64,r,0,7);x.fill()};disc(62,'#7a4a00');disc(57,'#ffc31e');disc(44,'#e89b00');disc(40,'#ffd84a');
+ x.fillStyle='#fff6c0';x.strokeStyle='#b97500';x.lineWidth=4;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?13:30;x.lineTo(64+Math.cos(a)*r,66+Math.sin(a)*r)}x.closePath();x.stroke();x.fill();return coinPic=c}
+function coinSetup(){coin=null;if(shop.got[coinKey()])return;
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(coinArt()),depthTest:false,fog:false}));m.renderOrder=6;table.add(m);
+ coin={m,x:(Math.random()<.5?-1:1)*(1.6+rnd(2)),z:(Math.random()-.5)*2,go:0,cool:0,T:0}}
+function coinStep(dt){const c=coin,m=c.m;c.T+=dt;c.cool-=dt;c.z+=c.go*2.4*dt;
+ m.position.set(c.x,.75+Math.sin(c.T*3)*.12,c.z);m.scale.set(1.25*Math.max(.18,Math.abs(Math.cos(c.T*2.5))),1.25,1);
+ if(state!=='play')return;
+ // hit by a ball heading away from you: it comes your way. The other player can knock it back
+ if(c.cool<=0)for(const b of balls){const q=b.m.position;if(b.ufo||!b.vz||Math.hypot(q.x-c.x,q.z-c.z)>1)continue;c.go=b.vz<0?1:-1;c.cool=.8;burst(m.position.clone(),0xffd60a);sfx('claim');break}
+ if(c.z>PZ-.6){shop.got[coinKey()]=1;earn(1);burst(m.position.clone(),0xffd60a);burst(m.position.clone(),0xffffff);say('COIN IS YOURS!',1.2);sfx('star');gone(m);coin=null}
+ else if(c.z<-PZ+.6){c.go=0;c.z=0;say('THEY BLOCKED IT',.8);sfx('lost')}}
+
 // ---------- Kitchen Chaos: our own three ----------
 let kit=null;
 function mouseIcon(){const a=ART.mouse;if(!a.img)return PIC.peng;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#bfeee0';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.clip();const side=a.w;x.drawImage(a.img,0,a.h*.04,side,side,0,4,256,256);return c.toDataURL()}
@@ -1745,6 +1763,7 @@ function stepMatch(dt){
  if(out)outStep(dt);
  if(west)westStep(dt);
  if(kit)kitStep(dt);
+ if(coin)coinStep(dt);
  if(circ)topStep(dt);
  if(A.theme==='farm')farmStep(dt);
  if(space)spaceStep(dt);
@@ -2643,12 +2662,10 @@ function end(won){
  const n=level*3+vari,first=won&&!beaten(n),l=level,v=vari;
  const after=SEQ[SEQ.indexOf(n)+1];
  if(first){done[key(n)]=1;save();if(after!==undefined)fresh=after}
- const pay=won?(first?100:25):0;if(pay)earn(pay);
  const rec=record(n,won),result='<div class="rec"><span>'+(rec.high?'New high score':'Score')+'<b'+(rec.high?' class="new"':'')+'>'+rec.pts+'</b></span><span>'+(rec.quick?'New quickest win':'Time')+'<b'+(rec.quick?' class="new"':'')+'>'+fmt(clock)+'</b></span></div>';
  if(!won){sfx('lose');if(ac)hush=ac.currentTime+2.2;card('','So close!','Have another go at level '+num(n)+'.','Try again',()=>play(l,v));$('info').insertAdjacentHTML('beforeend',result);return}
  confetti(140);sfx('win');if(ac)hush=ac.currentTime+2.6;
  card('★',first?'Level complete!':'You win again!',first?(after!==undefined?'You earned a star. Level '+num(after)+' is unlocking.':'You earned a star. More levels are coming soon.'):'You already have this star.','Continue',showMap,'Play again');
- $('info').insertAdjacentHTML('beforeend','<div class="pay"><i class="coin"></i>+'+pay+' coins</div>');
  $('info').insertAdjacentHTML('beforeend',result+(rec.high&&rec.quick?'':bestLine(rec.r)));
  $('back').onclick=()=>play(l,v);
 }
@@ -2701,14 +2718,25 @@ function pause(){if(state!=='play')return;state='pause';tilt=0;controls();
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 addEventListener('resize',resize);
 window.claude?.hot?.snapshot(()=>({done,muted,quiet,shop}));
-// ---- shop: coins come from winning levels and the daily chest, never real money
-const PRICE=[150,300,600],RARITY=['Common','Rare','Epic'];
+// ---- shop: paddles only, paid for with the coin hidden on each level (and one from the daily chest), never real money
+const COST=3;
 const stripes=(x,w,h,cols,sw,slant)=>{for(let i=-h;i<w+h;i+=sw){x.fillStyle=cols[((i+h)/sw|0)%cols.length];x.beginPath();x.moveTo(i,0);x.lineTo(i+sw+1,0);x.lineTo(i+sw+1-slant,h);x.lineTo(i-slant,h);x.fill()}};
 const fill=(x,w,h,cols)=>{const g=x.createLinearGradient(0,0,w,0);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));x.fillStyle=g;x.fillRect(0,0,w,h)};
 const dots=(x,w,h,n,c,r)=>{x.fillStyle=c;for(let i=0;i<n;i++){x.beginPath();x.arc(rnd(w),rnd(h),r[0]+rnd(r[1]),0,7);x.fill()}};
 const ends=(x,w,h,c)=>{x.fillStyle=c;x.fillRect(10,0,10,h);x.fillRect(w-20,0,10,h)};
+const solid=(n,col,a,b)=>({n,r:0,col,solid:1,paint:(x,w,h)=>{fill(x,w,h,[a,b,a]);ends(x,w,h,'#fff')}});
 const PADDLES={
  classic:{n:'Classic',r:0,col:0x1478ff},
+ green:solid('Lime Green',0x3ecf4a,'#22a834','#6cec6a'),
+ orange:solid('Orange',0xff8a1f,'#e86a00','#ffae4a'),
+ pink:solid('Hot Pink',0xff4fb0,'#e6258f','#ff86cc'),
+ violet:solid('Violet',0x8b5cff,'#6a35e0','#ab88ff'),
+ teal:solid('Teal',0x16c8c0,'#089c98','#4ce8df'),
+ black:solid('Midnight',0x2a2f3d,'#12151f','#474f66'),
+ polka:{n:'Polka Dots',r:0,col:0xff4d6d,paint:(x,w,h)=>{x.fillStyle='#e8264a';x.fillRect(0,0,w,h);x.fillStyle='#fff';for(let j=0;j<3;j++)for(let i=0;i<9;i++){x.beginPath();x.arc(i*32+(j%2)*16,8+j*24,8,0,7);x.fill()}}},
+ check:{n:'Checkers',r:0,col:0xdddddd,paint:(x,w,h)=>{for(let j=0;j<4;j++)for(let i=0;i<16;i++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*16,j*16,16,16)}}},
+ tiger:{n:'Tiger',r:0,col:0xff9d1f,paint:(x,w,h)=>{x.fillStyle='#ff9416';x.fillRect(0,0,w,h);x.fillStyle='#1d1206';for(let i=14;i<w;i+=30){x.beginPath();x.moveTo(i,0);x.lineTo(i+14,0);x.lineTo(i+2,h*.7);x.fill();x.beginPath();x.moveTo(i+14,h);x.lineTo(i+27,h);x.lineTo(i+22,h*.35);x.fill()}}},
+ camo:{n:'Camo',r:0,col:0x5c7a3a,paint:(x,w,h)=>{x.fillStyle='#6b7f3f';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.fillStyle=['#3f5226','#8d8a55','#2b341c'][i%3];x.beginPath();x.ellipse(rnd(w),rnd(h),10+rnd(16),6+rnd(9),rnd(3),0,7);x.fill()}}},
  white:{n:'Retro 1972',r:0,col:0xffffff,glow:.55,paint:(x,w,h)=>fill(x,w,h,['#f4f4f4','#ffffff','#f4f4f4'])},
  candy:{n:'Candy Cane',r:0,col:0xff4d6d,paint:(x,w,h)=>stripes(x,w,h,['#ff2e55','#ffffff'],32,30)},
  bee:{n:'Bumblebee',r:0,col:0xffd60a,paint:(x,w,h)=>{stripes(x,w,h,['#ffd60a','#1b1b1b'],30,0);ends(x,w,h,'#fff')}},
@@ -2726,22 +2754,23 @@ function skinCanvas(id){if(skinCache[id])return skinCache[id];const c=document.c
 function skinTex(id){const t=new THREE.CanvasTexture(skinCanvas(id));t.anisotropy=4;return t}
 const TRAILS={t0:{n:'Level trail',r:0},pink:{n:'Bubblegum',r:0,c:['#ff5ad0','#ffb3ec']},lime:{n:'Slime',r:0,c:['#7dff3a','#d6ff9a']},fire:{n:'Fireball',r:1,c:['#ff3b0f','#ff8a1f','#ffd60a']},frost:{n:'Comet',r:1,c:['#ffffff','#8fe8ff','#3ab8ff']},disco:{n:'Disco',r:2,c:['#ff3b3b','#ffe23f','#4be05a','#3ab8ff','#b14dff']}};
 const PARTIES={p0:{n:'No extra',r:0},stars:{n:'Star Shower',r:0,e:['⭐','🌟','✨']},hearts:{n:'Lots of Love',r:0,e:['💖','💜','💛']},coins:{n:'Jackpot',r:1,e:['🪙','💰','✨']},pirate:{n:'Pirate Booty',r:1,e:['🏴‍☠️','💎','⚓','🦜']},boom:{n:'Fireworks',r:2,e:['🎆','🎇','✨','💥']}};
-const SHOPKINDS={paddle:['Paddle',PADDLES,'classic'],trail:['Ball trail',TRAILS,'t0'],party:['Goal party',PARTIES,'p0']};
+const SHOPKINDS={paddle:['Paddle',PADDLES,'classic']};
 let shop={coins:0,own:[],eq:{paddle:'classic',trail:'t0',party:'p0'},chest:'',streak:0,paid:false};
 const saveShop=()=>{try{localStorage.setItem('riftshop',JSON.stringify(shop))}catch(e){}};
 function loadShop(hot){let o=hot;if(!o)try{o=JSON.parse(localStorage.getItem('riftshop'))}catch(e){}
  if(o){Object.assign(shop,o);shop.eq=Object.assign({paddle:'classic',trail:'t0',party:'p0'},o.eq)}
  for(const k in SHOPKINDS)if(!SHOPKINDS[k][1][shop.eq[k]])shop.eq[k]=SHOPKINDS[k][2];
- // levels already beaten before the shop existed still pay out, once
- if(!shop.paid){shop.coins+=stars()*100;shop.paid=true;saveShop()}}
+ shop.eq.trail='t0';shop.eq.party='p0';shop.got=shop.got||{};
+ // old coin balances were in the hundreds; board coins start from zero
+ if(!shop.v2){shop.coins=0;shop.v2=1;saveShop()}}
 const earn=n=>{shop.coins+=n;saveShop()};
 const day=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const untilMidnight=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),t=Math.ceil((m-d)/60000);return (t/60|0)+'h '+t%60+'m'};
-// today's shelf: two paddles, a trail and a goal party, the same all day
+// today's shelf: four paddles, the same all day
 function picks(){let h=2166136261;for(const c of day())h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
  const next=n=>{h=(Math.imul(h,48271)+12345)>>>0;return(h>>>8)%n};
  const take=(kind,n)=>{const pool=Object.keys(SHOPKINDS[kind][1]).filter(id=>id!==SHOPKINDS[kind][2]);return Array.from({length:n},()=>[kind,pool.splice(next(pool.length),1)[0]])};
- return[...take('paddle',2),...take('trail',1),...take('party',1)]}
+ return take('paddle',4)}
 const owns=(k,id)=>id===SHOPKINDS[k][2]||shop.own.includes(k+':'+id);
 function preview(k,id){const c=document.createElement('canvas');c.width=300;c.height=190;const x=c.getContext('2d'),it=SHOPKINDS[k][1][id];
  const bar=(px,py,w,h,src)=>{x.save();x.shadowColor='#000a';x.shadowBlur=14;x.shadowOffsetY=10;x.drawImage(src,px,py,w,h);x.restore()};
@@ -2751,13 +2780,13 @@ function preview(k,id){const c=document.createElement('canvas');c.width=300;c.he
  return c}
 let shopTab='today';
 function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r;d.append(preview(k,id));
- d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+RARITY[it.r]+' '+SHOPKINDS[k][0]+'</small>');
+ d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
  if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
- else{b.innerHTML='<i class="coin"></i>'+PRICE[it.r];b.onclick=()=>{
-   if(shop.coins<PRICE[it.r]){b.textContent=(PRICE[it.r]-shop.coins)+' more needed';d.classList.remove('shake');d.offsetWidth;d.classList.add('shake');sfx('miss');return}
+ else{b.innerHTML='<i class="coin"></i>'+COST;b.onclick=()=>{
+   if(shop.coins<COST){b.textContent=(COST-shop.coins)+' more needed';d.classList.remove('shake');d.offsetWidth;d.classList.add('shake');sfx('miss');return}
    if(b.className!=='sure'){b.className='sure';b.textContent='Tap to buy';sfx('tap');return}
-   shop.coins-=PRICE[it.r];shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()}}
+   shop.coins-=COST;shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()}}
  return d}
 function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?.scrollTop||0;
  el.innerHTML='<header><button class="back" aria-label="Back">‹</button><h2>Shop</h2><div class="purse"><i class="coin"></i>'+shop.coins+'</div></header><nav></nav><div class="scroll"></div>';
@@ -2765,13 +2794,13 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
  for(const[t,label]of[['today','Today'],['mine','My stuff']]){const b=document.createElement('button');b.textContent=label;b.className=shopTab===t?'on':'';b.onclick=()=>{shopTab=t;sfx('tap');openShop()};el.querySelector('nav').append(b)}
  const sc=el.querySelector('.scroll'),grid=document.createElement('div');grid.className='grid';
  const list=shopTab==='today'?picks():Object.keys(SHOPKINDS).flatMap(k=>Object.keys(SHOPKINDS[k][1]).filter(id=>owns(k,id)).map(id=>[k,id]));
- sc.innerHTML='<div class="note">'+(shopTab==='today'?'New items in '+untilMidnight()+'. Win levels and open the daily chest for coins.':'Tap Equip to use something you own.')+'</div>';
+ sc.innerHTML='<div class="note">'+(shopTab==='today'?'New items in '+untilMidnight()+'. Every level hides a coin: hit it with your ball to bring it to your end.':'Tap Equip to use something you own.')+'</div>';
  for(const i of list)grid.append(itemCard(i));sc.append(grid);sc.scrollTop=keep}
 const chestReady=()=>shop.chest!==day();
 function openChest(){if(!chestReady()){card('','Daily chest','Already opened today. The next one is ready in '+untilMidnight()+'.','OK',closeCard);$('hero').style.display='none';$('back').style.display='none';return}
- shop.streak=shop.chest===day(-1)?Math.min(7,shop.streak+1):1;shop.chest=day();const n=50+shop.streak*10+(rnd(5)|0)*10;earn(n);sound();confetti(120);sfx('star');
- card('','Daily chest',(shop.streak>1?shop.streak+' days in a row! ':'')+'Come back tomorrow for a bigger one.','Collect',closeCard);$('hero').style.display='none';$('back').style.display='none';
- $('info').insertAdjacentHTML('beforeend','<div class="pay"><i class="coin"></i>+'+n+' coins</div>');shopButtons()}
+ shop.streak=shop.chest===day(-1)?Math.min(7,shop.streak+1):1;shop.chest=day();const n=1;earn(n);sound();confetti(120);sfx('star');
+ card('','Daily chest',(shop.streak>1?shop.streak+' days in a row! ':'')+'Come back tomorrow for another.','Collect',closeCard);$('hero').style.display='none';$('back').style.display='none';
+ $('info').insertAdjacentHTML('beforeend','<div class="pay"><i class="coin"></i>+'+n+' coin</div>');shopButtons()}
 const shopButtons=()=>{if($('home-screen').style.display!=='none')paintHome()};
 function trailColour(){const c=TRAILS[shop.eq.trail]?.c;return c?parseInt(c[(performance.now()/70|0)%c.length].slice(1),16):null}
 function celebrate(){const e=PARTIES[shop.eq.party]?.e;if(!e)return;for(let i=0;i<34;i++){const f=document.createElement('i');f.textContent=e[i%e.length];
