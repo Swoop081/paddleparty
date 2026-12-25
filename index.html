@@ -3009,7 +3009,7 @@ const PADDLES={
  tiger:{n:'Tiger',r:0,col:0xff9d1f,paint:(x,w,h)=>{x.fillStyle='#ff9416';x.fillRect(0,0,w,h);x.fillStyle='#1d1206';for(let i=14;i<w;i+=30){x.beginPath();x.moveTo(i,0);x.lineTo(i+14,0);x.lineTo(i+2,h*.7);x.fill();x.beginPath();x.moveTo(i+14,h);x.lineTo(i+27,h);x.lineTo(i+22,h*.35);x.fill()}}},
  camo:{n:'Camo',r:0,col:0x5c7a3a,paint:(x,w,h)=>{x.fillStyle='#6b7f3f';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.fillStyle=['#3f5226','#8d8a55','#2b341c'][i%3];x.beginPath();x.ellipse(rnd(w),rnd(h),10+rnd(16),6+rnd(9),rnd(3),0,7);x.fill()}}},
  white:{n:'Retro 1972',r:0,col:0xffffff,glow:.55,paint:(x,w,h)=>fill(x,w,h,['#f4f4f4','#ffffff','#f4f4f4'])},
- candy:{n:'Candy Cane',r:0,col:0xff4d6d,paint:(x,w,h)=>stripes(x,w,h,['#ff2e55','#ffffff'],32,30)},
+ candy:{n:'Candy Cane',xmas:true,r:0,col:0xff4d6d,paint:(x,w,h)=>stripes(x,w,h,['#ff2e55','#ffffff'],32,30)},
  bee:{n:'Bumblebee',r:0,col:0xffd60a,paint:(x,w,h)=>{stripes(x,w,h,['#ffd60a','#1b1b1b'],30,0);ends(x,w,h,'#fff')}},
  plank:{n:'Ship Plank',r:0,col:0xc8873f,paint:(x,w,h)=>{fill(x,w,h,['#b9782f','#d99a4e','#a86a28']);x.strokeStyle='#6b3f14';x.lineWidth=2;for(let y=14;y<h;y+=18){x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y-6,w*.6,y+7,w,y);x.stroke()}dots(x,26,h,3,'#3a2208',[4,2]);x.fillStyle='#3a2208';for(const p of[14,w-14])for(const q of[16,h-16]){x.beginPath();x.arc(p,q,5,0,7);x.fill()}}},
  neon:{n:'Neon',r:1,col:0x3dffd0,glow:.9,paint:(x,w,h)=>{x.fillStyle='#081430';x.fillRect(0,0,w,h);x.strokeStyle='#3dffd0';x.lineWidth=9;x.strokeRect(5,5,w-10,h-10);x.strokeStyle='#ff4df0';x.lineWidth=7;x.beginPath();x.moveTo(20,h/2);x.lineTo(w-20,h/2);x.stroke()}},
@@ -3018,6 +3018,19 @@ const PADDLES={
  rainbow:{n:'Rainbow',r:1,col:0xff5ad0,glow:.5,paint:(x,w,h)=>fill(x,w,h,['#ff3b3b','#ff9d1f','#ffe23f','#4be05a','#3ab8ff','#7b5cff','#ff5ad0'])},
  gold:{n:'Solid Gold',r:2,col:0xffd23f,glow:.45,paint:(x,w,h)=>{fill(x,w,h,['#c98a00','#fff3a0','#ffc31e','#fff8d0','#c98a00']);dots(x,w,h,30,'#fff',[1,2]);ends(x,w,h,'#8a5a00')}},
  galaxy:{n:'Galaxy',r:2,col:0xb14dff,glow:.7,paint:(x,w,h)=>{fill(x,w,h,['#140a3c','#6a1fb0','#1a3fa8','#3a0a5c']);dots(x,w,h,80,'#ffffff',[.5,2]);dots(x,w,h,8,'#ff8ae8',[2,3])}}};
+// ---------- Christmas paddles: on sale until 31 December, yours to keep ----------
+const xm=(n,col,paint,glow)=>({n,xmas:true,r:0,col,paint,glow});
+const blob=(x,cx,cy,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+Object.assign(PADDLES,{
+ holly:xm('Holly',0x14823c,(x,w,h)=>{x.fillStyle='#0f6b30';x.fillRect(0,0,w,h);for(let i=24;i<w;i+=52){for(const a of[-.5,.5,3.14]){x.save();x.translate(i,36);x.rotate(a);x.fillStyle='#43c463';x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(10,-13,24,0);x.quadraticCurveTo(10,13,0,0);x.fill();x.restore()}for(const[p,q]of[[-4,-4],[5,-2],[0,6]])blob(x,i+p,36+q,6,'#ff2e3e')}}),
+ santa:xm('Santa Suit',0xd9202e,(x,w,h)=>{x.fillStyle='#d9202e';x.fillRect(0,0,w,h);x.fillStyle='#1a1a1f';x.fillRect(0,26,w,22);x.fillStyle='#ffd23f';x.fillRect(106,19,44,36);x.fillStyle='#1a1a1f';x.fillRect(117,28,22,18);x.fillStyle='#fff';x.fillRect(0,0,22,h);x.fillRect(w-22,0,22,h)}),
+ snowflake:xm('Snowflake',0x5aa0ff,(x,w,h)=>{x.fillStyle='#1c4fa8';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=3;x.lineCap='round';for(const[cx,cy,r]of[[30,36,20],[86,28,12],[128,38,22],[174,26,11],[224,36,19]])for(let i=0;i<6;i++){const a=i*Math.PI/3,p=cx+Math.cos(a)*r,q=cy+Math.sin(a)*r;x.beginPath();x.moveTo(cx,cy);x.lineTo(p,q);for(const d of[-.7,.7]){x.moveTo(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6);x.lineTo(cx+Math.cos(a)*r*.6+Math.cos(a+d)*r*.35,cy+Math.sin(a)*r*.6+Math.sin(a+d)*r*.35)}x.stroke()}}),
+ lights:xm('Fairy Lights',0xffd860,(x,w,h)=>{x.fillStyle='#10183a';x.fillRect(0,0,w,h);x.strokeStyle='#2f8a4a';x.lineWidth=3;x.beginPath();for(let i=0;i<=w;i+=4)x.lineTo(i,24+Math.sin(i/20)*7);x.stroke();['#ff3b4a','#ffd23f','#46e06a','#3ab8ff','#ff6ad5','#ff9d1f','#46e06a','#ff3b4a'].forEach((c,i)=>{const p=16+i*32,q=24+Math.sin(p/20)*7;x.globalAlpha=.35;blob(x,p,q+13,15,c);x.globalAlpha=1;blob(x,p,q+12,8,c);x.fillStyle='#8a90a8';x.fillRect(p-4,q,8,6)})},.5),
+ present:xm('Wrapped Present',0x22b05a,(x,w,h)=>{x.fillStyle='#1f9e50';x.fillRect(0,0,w,h);for(let j=0;j<3;j++)for(let i=0;i<11;i++)blob(x,i*26+(j%2)*13,14+j*22,4,'#c8ffd8');x.fillStyle='#ffd23f';x.fillRect(0,30,w,12);x.fillRect(116,0,24,h);for(const d of[-1,1]){x.beginPath();x.ellipse(128+d*26,34,22,13,d*.45,0,7);x.fill();blob(x,128+d*28,34,6,'#c98a00')}blob(x,128,36,11,'#ffe680')}),
+ ginger:xm('Gingerbread',0xb8702e,(x,w,h)=>{x.fillStyle='#a9622a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=5;x.lineJoin='round';for(const q of[17,57]){x.beginPath();for(let i=0;i<=w;i+=14)x.lineTo(i,q+((i/14)%2?5:-3));x.stroke()}for(let i=28;i<w;i+=40){blob(x,i,37,9,['#ff3b4a','#46e06a','#fff'][(i/40|0)%3]);blob(x,i-3,34,3,'#ffffffaa')}}),
+ tree:xm('Christmas Tree',0x1f9a52,(x,w,h)=>{x.fillStyle='#8f1224';x.fillRect(0,0,w,h);for(let i=26;i<w;i+=51){for(const[q,r]of[[22,13],[34,18],[46,23]]){x.fillStyle='#22a455';x.beginPath();x.moveTo(i,q-15);x.lineTo(i+r,q+9);x.lineTo(i-r,q+9);x.closePath();x.fill()}x.fillStyle='#7a4a1c';x.fillRect(i-4,55,8,9);blob(x,i,8,5,'#ffd23f');blob(x,i-6,33,3,'#ffd23f');blob(x,i+7,43,3,'#ff5a6a');blob(x,i-10,50,3,'#7fd0ff')}})});
+const xmasOn=()=>new Date().getMonth()===11;
+const onSale=id=>!PADDLES[id].xmas||xmasOn();
 const skinCache={};
 function skinCanvas(id){if(skinCache[id])return skinCache[id];const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
  if(PADDLES[id].paint){PADDLES[id].paint(x,256,64)}else{x.fillStyle='#1478ff';x.fillRect(0,0,256,64)}
@@ -3046,7 +3059,7 @@ function preview(k,id){const c=document.createElement('canvas');c.width=300;c.he
  return c}
 let shopTab='paddles';
 function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r;d.append(preview(k,id));
- d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
+ d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.xmas?'Christmas':it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
  if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
  else buyButton(b,d,price(it),()=>{shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()});
@@ -3058,7 +3071,7 @@ function buyButton(b,d,cost,go){b.innerHTML='<i class="coin"></i>'+cost;b.onclic
 // ---------- blind boxes: always a paddle you don't own yet ----------
 const BOXES={mystery:{n:'Mystery Box',cost:4,odds:[80,15,5],c:['#2f8cff','#1b4fb5'],r:0,say:'Any paddle. Glowing 15%, showpiece 5%.'},
  gold:{n:'Gold Box',cost:9,odds:[0,75,25],c:['#ffc31e','#c77d00'],r:2,say:'Glowing 75%, showpiece 25%.'}};
-const boxPool=(B,t)=>Object.keys(PADDLES).filter(id=>id!=='classic'&&PADDLES[id].r===t&&B.odds[t]&&!owns('paddle',id));
+const boxPool=(B,t)=>Object.keys(PADDLES).filter(id=>id!=='classic'&&PADDLES[id].r===t&&B.odds[t]&&onSale(id)&&!owns('paddle',id));
 function boxArt(B){const c=document.createElement('canvas');c.width=300;c.height=240;const x=c.getContext('2d');
  const poly=(f,p)=>{x.fillStyle=f;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
  x.fillStyle='#0008';x.beginPath();x.ellipse(150,212,105,16,0,0,7);x.fill();
@@ -3086,11 +3099,13 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
  el.style.display='flex';el.querySelector('.back').onclick=()=>{sfx('tap');el.style.display='none';shopButtons()};
  for(const[t,label]of[['paddles','Paddles'],['boxes','Boxes'],['mine','My stuff']]){const b=document.createElement('button');b.textContent=label;b.className=shopTab===t?'on':'';b.onclick=()=>{shopTab=t;sfx('tap');openShop();$('shop').querySelector('.scroll').scrollTop=0};el.querySelector('nav').append(b)}
  const sc=el.querySelector('.scroll'),all=Object.keys(PADDLES).filter(id=>id!=='classic');
+ const left=32-new Date().getDate();
  const note=t=>sc.insertAdjacentHTML('beforeend','<div class="note">'+t+'</div>');
  const grid=(cards,one)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);sc.append(g)};
  const head=t=>sc.insertAdjacentHTML('beforeend','<h3>'+t+'</h3>');
  if(shopTab==='paddles'){note('Every level hides a coin: hit it with your ball to bring it to your end.');
-  for(const[title,f]of[['Colours',it=>!it.r&&it.solid],['Patterns',it=>!it.r&&!it.solid],['Glowing',it=>it.r===1],['Showpieces',it=>it.r===2]]){head(title);grid(all.filter(id=>f(PADDLES[id])).map(id=>itemCard(['paddle',id])))}}
+  if(xmasOn()){head('Christmas');note('Seasonal. On sale until 31 December, '+(left>1?left+' days left':'last day')+'. Buy one and it is yours to keep.');grid(all.filter(id=>PADDLES[id].xmas).map(id=>itemCard(['paddle',id])))}
+  for(const[title,f]of[['Colours',it=>!it.r&&it.solid],['Patterns',it=>!it.r&&!it.solid&&!it.xmas],['Glowing',it=>it.r===1],['Showpieces',it=>it.r===2]]){head(title);grid(all.filter(id=>f(PADDLES[id])).map(id=>itemCard(['paddle',id])))}}
  else if(shopTab==='boxes'){note("Blind boxes: a surprise paddle, never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
  else{note('Tap Equip to use something you own.');grid(['classic',...all].filter(id=>owns('paddle',id)).map(id=>itemCard(['paddle',id])))}
  sc.scrollTop=keep}
