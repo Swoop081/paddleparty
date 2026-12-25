@@ -262,6 +262,15 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #shop .item button{width:100%;height:38px;border-radius:8px;border:3px solid #fff;background:linear-gradient(#9cf05a,#3fae2c);color:#fff;font:17px Lil,sans-serif;text-shadow:0 2px 0 #0006;padding:0}
 #shop .item button.own{background:linear-gradient(#8f9bd8,#59649f)}#shop .item button.sure{background:linear-gradient(#ffd84a,#f08c00)}
 #shop .item.shake{animation:shake .12s linear 3}
+#shop h3{font:italic 900 20px system-ui,sans-serif;text-transform:uppercase;margin:16px 0 8px;text-align:left}
+#shop .grid.one{grid-template-columns:1fr}#shop .item.box canvas{max-width:200px;margin:0 auto;background:none}#shop .item.box small{text-transform:none;font-size:13px}
+#unbox{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a1020f7;padding:24px;text-align:center}
+#unbox canvas{width:min(100%,320px);height:auto}#unbox canvas.wobble{animation:wobble .42s ease-in-out infinite}
+@keyframes wobble{25%{transform:rotate(-9deg) scale(1.03)}75%{transform:rotate(9deg) scale(1.08)}}
+#unbox small{font:italic 900 18px system-ui,sans-serif;text-transform:uppercase;color:#5aa9ff}#unbox.r1 small{color:#b974ff}#unbox.r2 small{color:#ffc31e}
+#unbox b{font:italic 900 34px system-ui,sans-serif;text-transform:uppercase;color:#fff}
+#unbox button{width:min(100%,280px);height:48px;border:0;border-radius:3px;background:#ffb000;color:#101830;font:italic 900 20px system-ui,sans-serif;text-transform:uppercase}
+#unbox button.alt{background:#ffffff1a;color:#fff}
 #tbtns button{border:4px solid #fff;color:#fff;font-family:Lil,sans-serif;text-shadow:0 3px 0 #0005;padding:0}
 #start{flex:1;height:78px;border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#9cf05a,#3fae2c);box-shadow:0 7px 0 #24701c,0 14px 24px #0007;animation:beat .9s ease-in-out infinite alternate}
 #start span{font-size:32px;line-height:1.05}#start small{font-size:14px;opacity:.95}
@@ -2819,7 +2828,7 @@ function paintHome(){const n=nextUp(),l=n/3|0;
  const leave=()=>{$('home-screen').style.display='none';showMap()};
  row('hadv','Adventure','Level '+num(n)+' · '+ARENAS[l].vars[n%3][0],()=>{leave();intro(n)});
  row('hlevels','Level Select',COUNT+' levels',leave);
- row('tshop','Shop','Paddles, trails, celebrations',openShop);
+ row('tshop','Shop','Paddles and blind boxes',openShop);
  row('tchest','Daily Chest',chestReady()?'Ready to open':'Back in '+untilMidnight(),openChest);
  $('tchest').classList.toggle('ready',chestReady());
  row('hset','Settings','Music and sound',()=>{sound();card('','Settings','','Done',closeCard);$('hero').style.display='none';$('back').style.display='none';soundRows()})}
@@ -3028,11 +3037,6 @@ function loadShop(hot){let o=hot;if(!o)try{o=JSON.parse(localStorage.getItem('ri
 const earn=n=>{shop.coins+=n;saveShop()};
 const day=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const untilMidnight=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),t=Math.ceil((m-d)/60000);return (t/60|0)+'h '+t%60+'m'};
-// today's shelf: four paddles, the same all day
-function picks(){let h=2166136261;for(const c of day())h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
- const next=n=>{h=(Math.imul(h,48271)+12345)>>>0;return(h>>>8)%n};
- const take=(kind,n)=>{const pool=Object.keys(SHOPKINDS[kind][1]).filter(id=>id!==SHOPKINDS[kind][2]);return Array.from({length:n},()=>[kind,pool.splice(next(pool.length),1)[0]])};
- return take('paddle',4)}
 const owns=(k,id)=>id===SHOPKINDS[k][2]||shop.own.includes(k+':'+id);
 function preview(k,id){const c=document.createElement('canvas');c.width=300;c.height=190;const x=c.getContext('2d'),it=SHOPKINDS[k][1][id];
  const bar=(px,py,w,h,src)=>{x.save();x.shadowColor='#000a';x.shadowBlur=14;x.shadowOffsetY=10;x.drawImage(src,px,py,w,h);x.restore()};
@@ -3040,24 +3044,56 @@ function preview(k,id){const c=document.createElement('canvas');c.width=300;c.he
  else if(k==='trail'){const cols=it.c||['#ffffff'];for(let i=16;i>=0;i--){x.globalAlpha=1-i/19;x.fillStyle=cols[i%cols.length];x.beginPath();x.arc(228-i*11,70+i*5,28-i*1.3,0,7);x.fill()}x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.arc(228,70,30,0,7);x.fill()}
  else{x.font='44px sans-serif';x.textAlign='center';x.textBaseline='middle';const e=it.e||[''];if(!it.e){x.fillStyle='#fff';x.fillText('None',150,95)}[[70,60],[150,95],[232,55],[95,142],[205,138]].forEach(([p,q],i)=>x.fillText(e[i%e.length],p,q))}
  return c}
-let shopTab='today';
+let shopTab='paddles';
 function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r;d.append(preview(k,id));
  d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
  if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
- else{const COST=price(it);b.innerHTML='<i class="coin"></i>'+COST;b.onclick=()=>{
-   if(shop.coins<COST){b.textContent=(COST-shop.coins)+' more needed';d.classList.remove('shake');d.offsetWidth;d.classList.add('shake');sfx('miss');return}
-   if(b.className!=='sure'){b.className='sure';b.textContent='Tap to buy';sfx('tap');return}
-   shop.coins-=COST;shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()}}
+ else buyButton(b,d,price(it),()=>{shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()});
+ return d}
+function buyButton(b,d,cost,go){b.innerHTML='<i class="coin"></i>'+cost;b.onclick=()=>{
+ if(shop.coins<cost){b.textContent=(cost-shop.coins)+' more needed';d.classList.remove('shake');d.offsetWidth;d.classList.add('shake');sfx('miss');return}
+ if(b.className!=='sure'){b.className='sure';b.textContent='Tap to buy';sfx('tap');return}
+ shop.coins-=cost;go()}}
+// ---------- blind boxes: always a paddle you don't own yet ----------
+const BOXES={mystery:{n:'Mystery Box',cost:4,odds:[80,15,5],c:['#2f8cff','#1b4fb5'],r:0,say:'Any paddle. Glowing 15%, showpiece 5%.'},
+ gold:{n:'Gold Box',cost:9,odds:[0,75,25],c:['#ffc31e','#c77d00'],r:2,say:'Glowing 75%, showpiece 25%.'}};
+const boxPool=(B,t)=>Object.keys(PADDLES).filter(id=>id!=='classic'&&PADDLES[id].r===t&&B.odds[t]&&!owns('paddle',id));
+function boxArt(B){const c=document.createElement('canvas');c.width=300;c.height=240;const x=c.getContext('2d');
+ const poly=(f,p)=>{x.fillStyle=f;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
+ x.fillStyle='#0008';x.beginPath();x.ellipse(150,212,105,16,0,0,7);x.fill();
+ poly(B.c[0],[[62,96],[150,124],[150,214],[62,180]]);poly(B.c[1],[[238,96],[150,124],[150,214],[238,180]]);
+ poly(B.c[0],[[50,66],[150,34],[250,66],[150,100]]);poly(B.c[0],[[50,66],[150,100],[150,128],[50,94]]);poly(B.c[1],[[250,66],[150,100],[150,128],[250,94]]);
+ poly('#ffffff38',[[50,66],[150,34],[250,66],[150,100]]);poly('#fff',[[94,52],[110,47],[210,80],[194,86]]);poly('#fff',[[206,52],[190,47],[90,80],[106,86]]);
+ x.font='italic 900 66px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#14213d';x.lineJoin='round';
+ for(const[a,b]of[[104,152],[198,152]]){x.strokeText('?',a,b);x.fillStyle='#fff';x.fillText('?',a,b)}return c}
+function openBox(key){const B=BOXES[key],tiers=[0,1,2].filter(t=>boxPool(B,t).length);
+ let n=Math.random()*tiers.reduce((a,t)=>a+B.odds[t],0),tier=tiers[tiers.length-1];for(const t of tiers){if((n-=B.odds[t])<0){tier=t;break}}
+ const pool=boxPool(B,tier),id=pool[Math.random()*pool.length|0],it=PADDLES[id];
+ shop.own.push('paddle:'+id);saveShop();
+ const o=document.createElement('div');o.id='unbox';const art=boxArt(B);art.className='wobble';o.append(art);$('shop').append(o);sfx('claim');
+ setTimeout(()=>{if(!o.isConnected)return;o.innerHTML='<small>'+['New paddle','Glowing paddle','Showpiece paddle'][it.r]+'</small>';o.className='r'+it.r;o.append(preview('paddle',id));
+  o.insertAdjacentHTML('beforeend','<b>'+it.n+'</b>');
+  const done=eq=>{if(eq){shop.eq.paddle=id;saveShop()}sfx('tap');openShop()};
+  for(const[label,eq,cls]of[['Equip',true,''],['Keep for later',false,'alt']]){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>done(eq);o.append(b)}
+  confetti(it.r?140:70);sfx('star')},1300)}
+function boxCard(key){const B=BOXES[key],d=document.createElement('div');d.className='item box r'+B.r;d.append(boxArt(B));
+ d.insertAdjacentHTML('beforeend','<b>'+B.n+'</b><small>'+B.say+'</small>');const b=document.createElement('button');d.append(b);
+ if([0,1,2].every(t=>!boxPool(B,t).length)){b.className='own';b.textContent='You have them all'}else buyButton(b,d,B.cost,()=>openBox(key));
  return d}
 function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?.scrollTop||0;
  el.innerHTML='<header><button class="back" aria-label="Back">‹</button><h2>Shop</h2><div class="purse"><i class="coin"></i>'+shop.coins+'</div></header><nav></nav><div class="scroll"></div>';
  el.style.display='flex';el.querySelector('.back').onclick=()=>{sfx('tap');el.style.display='none';shopButtons()};
- for(const[t,label]of[['today','Today'],['mine','My stuff']]){const b=document.createElement('button');b.textContent=label;b.className=shopTab===t?'on':'';b.onclick=()=>{shopTab=t;sfx('tap');openShop()};el.querySelector('nav').append(b)}
- const sc=el.querySelector('.scroll'),grid=document.createElement('div');grid.className='grid';
- const list=shopTab==='today'?picks():Object.keys(SHOPKINDS).flatMap(k=>Object.keys(SHOPKINDS[k][1]).filter(id=>owns(k,id)).map(id=>[k,id]));
- sc.innerHTML='<div class="note">'+(shopTab==='today'?'New items in '+untilMidnight()+'. Every level hides a coin: hit it with your ball to bring it to your end.':'Tap Equip to use something you own.')+'</div>';
- for(const i of list)grid.append(itemCard(i));sc.append(grid);sc.scrollTop=keep}
+ for(const[t,label]of[['paddles','Paddles'],['boxes','Boxes'],['mine','My stuff']]){const b=document.createElement('button');b.textContent=label;b.className=shopTab===t?'on':'';b.onclick=()=>{shopTab=t;sfx('tap');openShop();$('shop').querySelector('.scroll').scrollTop=0};el.querySelector('nav').append(b)}
+ const sc=el.querySelector('.scroll'),all=Object.keys(PADDLES).filter(id=>id!=='classic');
+ const note=t=>sc.insertAdjacentHTML('beforeend','<div class="note">'+t+'</div>');
+ const grid=(cards,one)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);sc.append(g)};
+ const head=t=>sc.insertAdjacentHTML('beforeend','<h3>'+t+'</h3>');
+ if(shopTab==='paddles'){note('Every level hides a coin: hit it with your ball to bring it to your end.');
+  for(const[title,f]of[['Colours',it=>!it.r&&it.solid],['Patterns',it=>!it.r&&!it.solid],['Glowing',it=>it.r===1],['Showpieces',it=>it.r===2]]){head(title);grid(all.filter(id=>f(PADDLES[id])).map(id=>itemCard(['paddle',id])))}}
+ else if(shopTab==='boxes'){note("Blind boxes: a surprise paddle, never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
+ else{note('Tap Equip to use something you own.');grid(['classic',...all].filter(id=>owns('paddle',id)).map(id=>itemCard(['paddle',id])))}
+ sc.scrollTop=keep}
 const chestReady=()=>shop.chest!==day();
 function openChest(){if(!chestReady()){card('','Daily chest','Already opened today. The next one is ready in '+untilMidnight()+'.','OK',closeCard);$('hero').style.display='none';$('back').style.display='none';return}
  shop.streak=shop.chest===day(-1)?Math.min(7,shop.streak+1):1;shop.chest=day();const n=1;earn(n);sound();confetti(120);sfx('star');
