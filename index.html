@@ -2980,7 +2980,8 @@ $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>docume
 addEventListener('resize',resize);
 window.claude?.hot?.snapshot(()=>({done,muted,quiet,shop}));
 // ---- shop: paddles only, paid for with the coin hidden on each level (and one from the daily chest), never real money
-const COST=3;
+// colours 3, patterns 5, glowing 8, the two showpieces 12
+const price=it=>it.r===2?12:it.r===1?8:it.solid?3:5;
 const stripes=(x,w,h,cols,sw,slant)=>{for(let i=-h;i<w+h;i+=sw){x.fillStyle=cols[((i+h)/sw|0)%cols.length];x.beginPath();x.moveTo(i,0);x.lineTo(i+sw+1,0);x.lineTo(i+sw+1-slant,h);x.lineTo(i-slant,h);x.fill()}};
 const fill=(x,w,h,cols)=>{const g=x.createLinearGradient(0,0,w,0);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));x.fillStyle=g;x.fillRect(0,0,w,h)};
 const dots=(x,w,h,n,c,r)=>{x.fillStyle=c;for(let i=0;i<n;i++){x.beginPath();x.arc(rnd(w),rnd(h),r[0]+rnd(r[1]),0,7);x.fill()}};
@@ -3044,7 +3045,7 @@ function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement(
  d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
  if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
- else{b.innerHTML='<i class="coin"></i>'+COST;b.onclick=()=>{
+ else{const COST=price(it);b.innerHTML='<i class="coin"></i>'+COST;b.onclick=()=>{
    if(shop.coins<COST){b.textContent=(COST-shop.coins)+' more needed';d.classList.remove('shake');d.offsetWidth;d.classList.add('shake');sfx('miss');return}
    if(b.className!=='sure'){b.className='sure';b.textContent='Tap to buy';sfx('tap');return}
    shop.coins-=COST;shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()}}
