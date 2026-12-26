@@ -3613,7 +3613,7 @@ function hurry(dt){if(!ours())return;const top=(A.speed+vari*.8)*2;
  for(const b of balls){if(b.carried||b.whirl||b.ufo||b.s>=top)continue;const k=Math.min(top,b.s*(1+.018*dt))/b.s;b.s*=k;b.vx*=k;b.vz*=k}}
 function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);hurry(dt);if(A.theme==='ice')wobble(dt);A.theme==='pirate'?stepPirate(dt):stepMatch(dt)}
 const COUNT=99,LIVE=Math.ceil(COUNT/3),key=n=>(n/3|0)+'-'+n%3;
-const ORDER=[29,28,31,21,25,30,26,27,32,2,4,0,23,24,20,16,9,22,7,14,6,18,12,3,15,19,8,11,10,17,1,5,13],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
+const ORDER=[5,16,2,21,1,9,30,24,19,28,3,31,29,10,32,14,13,11,4,26,8,12,17,23,22,15,18,20,27,6,0,7,25],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
 const nextUp=()=>SEQ.find(n=>!beaten(n))??SEQ[0];
 const TESTING=true; // every level open while testing; set false to lock them in order
 const beaten=n=>!!done[key(n)],unlocked=n=>TESTING||SEQ.indexOf(n)<1||beaten(n)||beaten(SEQ[SEQ.indexOf(n)-1]);
