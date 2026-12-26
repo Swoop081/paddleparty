@@ -1930,7 +1930,7 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
 // where the face sits a little off centre, slide the picture so the gear button misses the eyes
-const BD_X={jungle:.522,race:.515,gig:.46,aero:.44,outback:.507,beach:.517};
+const BD_X={jungle:.522,race:.515,gig:.46,aero:.44,outback:.507,beach:.517,sea:.533};
 function bigScene(){backdrop=null;const im=IMG['bd_'+A.theme];if(!im)return;
  backdrop=pic(im,10,0);backdrop.center.x=BD_X[A.theme]||.5;backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
 function treeScene(){
@@ -3319,10 +3319,9 @@ function reefBall(b,h){const q=b.m.position;
  const c=reef.clam;if(c&&!c.b){if(c.isOpen&&c.cool<=0&&Math.hypot(q.x,q.z)<1.5){c.b=b;c.t=1.2;b.ufo=true;b.hid=1;b.m.visible=false;clamShow(c,false);say('CHOMP!',.8);sfx('penguin')}
   else if(!c.isOpen&&bounceOff(b,0,0,1.7)){burst(q.clone(),0xbff4ff);sfx('wall')}}}
 function reefScene(){
- for(const[x,z,w]of[[-6.6,-7,1.9],[6.7,-3,1.6],[-6.7,2,1.6],[6.6,6,1.9],[-6.4,8.6,1.3],[5,-L-5,3.2],[-5,-L-6,2.8],[0,-L-12,3]]){const sp=reefSprite('coral',w,.05);sp.position.set(x,-.4,z);world.add(sp)}
- for(const[x,z,w]of[[-6,-L-10,3],[7,-L-8,2.2]]){const sp=reefSprite('jelly',w,.5);sp.material.opacity=.6;sp.position.set(x,2.2,z);world.add(sp)}
+ for(const[x,z,w]of[[-6.6,-7,1.9],[6.7,-3,1.6],[-6.7,2,1.6],[6.6,6,1.9],[-6.4,8.6,1.3]]){if(z<-4)continue;const sp=reefSprite('coral',w,.05);sp.position.set(x,-.4,z);world.add(sp)}
  const bm=new THREE.MeshBasicMaterial({color:0xdffcff,transparent:true,opacity:.45,depthWrite:false});
- for(let i=0;i<46;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07+rnd(.18),10,8),bm);m.position.set((i%2?1:-1)*(5.8+rnd(5)),rnd(5),rnd(30)-20);world.add(m)}}
+ for(let i=0;i<46;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07+rnd(.18),10,8),bm);m.position.set((i%2?1:-1)*(5.8+rnd(5)),rnd(3),rnd(13)-3);world.add(m)}}
 // ---------- Ancient Egypt: quicksand that drags, cobras that headbutt, a mummy that catches ----------
 let tomb=null;
 function tombPaint(x,w,h,line,ring){const img=IMG.slab,t=w;for(let y=0;y<h;y+=t)x.drawImage(img,0,y,t,t);
