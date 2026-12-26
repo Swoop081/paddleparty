@@ -2133,8 +2133,6 @@ function trnTrack(pts){
 function trnScene(){
  const wood=mat(0x6b4a2e,.2),cap=mat(0xd2483a,.35);
  for(const s of[-1,1]){box(.34,.5,L*2,wood,s*(W+.17),-.03,0,table);for(let i=-4;i<=4;i++){box(.46,.9,.46,wood,s*(W+.2),.05,i*L/4.3,table);box(.52,.16,.52,cap,s*(W+.2),.56,i*L/4.3,table)}}
- const h=pic(IMG.station,5.4,.12);h.position.set(-2.5,-1,-L-2.1);world.add(h);
- const v=pic(IMG.conductor,2.1,.03);v.position.set(3,-.6,-L-1);world.add(v);trn.man=v;
 }
 function trnSignal(s){
  const w=2,o=pic(IMG.signal,w,.04),h=w*IMG.signal.height/IMG.signal.width;o.position.set(s*(W-.05),.5,-1);
