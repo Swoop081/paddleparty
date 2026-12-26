@@ -2459,7 +2459,13 @@ function supeScene(){
 }
 function supeSetup(){
  supe={T:0,t:2,domes:[],rings:[],ray:null,man:supe&&supe.man,pal:supe&&supe.pal};
- if(vari===0)supe.domes=[[-2.2,-2],[2.2,2],[0,0]].map(([x,z],i)=>{const o=pic(IMG.dome,3.4,.21);o.material.alphaTest=.03;o.material.depthWrite=false;o.position.set(x,-.15,z);table.add(o);return{x,z,o,disc:volcDisc(x,z,1.25,0x2fd8ff,.4),on:i<2,t:3+i*1.5,hit:0}});
+ if(vari===0){
+  // the emitter plate is its own picture, so a switched-off field leaves a solid base on the floor
+  const im=IMG.dome,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d'),cy=im.height*.77;g.beginPath();g.ellipse(im.width/2,cy,im.width*.5,im.height*.17,0,Math.PI,Math.PI*2);g.lineTo(im.width,im.height);g.lineTo(0,im.height);g.closePath();g.clip();g.drawImage(im,0,0);
+  supe.domes=[[-2.2,-2],[2.2,2],[0,0]].map(([x,z],i)=>{const shade=softShadow(x,z+.2,3.5,2.3),base=pic(c,2.9,0),o=pic(IMG.dome,2.9,0);
+   for(const m of[base,o]){m.position.set(x,-.22,z+.8);m.material.depthWrite=false;m.material.depthTest=false;table.add(m)}
+   base.material.transparent=false;base.material.alphaTest=.45;base.renderOrder=1;o.material.alphaTest=.03;
+   return{x,z,o,on:i<2,t:3+i*1.5,hit:0}})}
  if(vari===1)supe.rings=[[-2,-2,1],[2,2,-1]].map(([x,z,d])=>{const o=pic(IMG.ring,2.9,.12);o.material.alphaTest=.05;o.material.depthWrite=false;o.position.set(x,-.15,z);table.add(o);return{x,z,d,o,glow:volcDisc(x,z,.95,0xffd23c,.45),hit:0}});
  if(vari===2){const o=pic(IMG.ray,2.6,.1);o.position.set(W-.5,-.2,0);table.add(o);const beam=new THREE.Mesh(new THREE.PlaneGeometry(W*2-1.2,1.5),new THREE.MeshBasicMaterial({color:0x46f0ff,transparent:true,opacity:.4,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(-.6,-.17,0);table.add(beam);supe.ray={o,beam,on:false,t:2}}
 }
@@ -2469,13 +2475,14 @@ function supeStep(dt){
  if(O.pal)O.pal.material.rotation=Math.sin(O.T*3)*.05;
  const live=state==='play'&&balls.length;
  for(const d of O.domes){d.hit=Math.max(0,d.hit-dt*3);if((d.t-=dt)<=0){d.on=!d.on;d.t=d.on?4.5:2.2;if(d.on&&live)sfx('serve')}
-  d.o.material.opacity=d.on?(d.t<.8?.45+.55*Math.abs(Math.sin(d.t*14)):1):.22;d.disc.visible=d.on;d.o.scale.set(3.4*(1+d.hit*.12),3.4*IMG.dome.height/IMG.dome.width*(1+d.hit*.12),1)}
+  d.o.material.opacity=d.on?(d.t<.8?.45+.55*Math.abs(Math.sin(d.t*14)):1):(d.t<.7?.3*Math.abs(Math.sin(d.t*14)):0);d.o.visible=d.o.material.opacity>.02;d.o.scale.set(2.9*(1+d.hit*.1),2.9*IMG.dome.height/IMG.dome.width*(1+d.hit*.1),1)}
  for(const r of O.rings){r.hit=Math.max(0,r.hit-dt*2.5);r.x+=r.d*1.5*dt;if(Math.abs(r.x)>W-1.2){r.x=Math.sign(r.x)*(W-1.2);r.d*=-1}r.o.position.x=r.glow.position.x=r.x;r.o.scale.set(2.9*(1+r.hit*.2),2.9*IMG.ring.height/IMG.ring.width*(1+r.hit*.2),1)}
  const R=O.ray;if(R){R.t-=dt;if(R.t<=0){R.on=!R.on;R.t=R.on?3.5:2.5;if(R.on&&live){say('SHRINK RAY',.5);sfx('crack')}}
   R.beam.visible=R.on||R.t<.8;R.beam.material.opacity=R.on?.45+Math.sin(O.T*30)*.12:.14}
 }
 function supeBall(b){
  const O=supe,q=b.m.position,slip=()=>{b.read=Math.random()<.3?1.9+Math.random()*.7:0};
+ if(O.domes.length)b.m.renderOrder=2;
  for(const d of O.domes)if(d.on&&bounceOff(b,d.x,d.z,1.25)){d.hit=1;burst(q.clone(),0x7fe8ff);slip()}
  for(const r of O.rings){const near=Math.hypot(q.x-r.x,q.z-r.z)<1;
   if(near&&b.ringed!==r){b.ringed=r;r.hit=1;const n=Math.min((A.speed+vari*.8)*2.3,b.s*1.3),k=n/b.s;if(k>1){if(!b.hot)b.cold=b.s;b.s=n;b.vx*=k;b.vz*=k;b.hot=true}sfx('serve');burst(q.clone(),0xffd23c);slip()}
