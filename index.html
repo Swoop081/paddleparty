@@ -4094,7 +4094,7 @@ let rivalWears;
 function swatch(skin,c){const q=document.createElement('canvas');q.width=q.height=96;const x=q.getContext('2d'),k=skin&&PADDLES[skin];
  if(k&&k.paint)x.drawImage(skinCanvas(skin),96,0,64,64,0,0,96,96);else{x.fillStyle='#'+new THREE.Color(c).getHexString();x.fillRect(0,0,96,96);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,96,18)}
  return q.toDataURL()}
-const myName=()=>shop.name||'PLAYER 1';
+const myName=()=>(shop.name||"").slice(0,8)||'PLAYER 1';
 function hudPaddles(){const n=document.querySelector('#you span');n.textContent=myName();n.style.fontSize='';n.style.whiteSpace='nowrap';
  // a long name shrinks so it stays clear of the clock
  for(let f=13;n.offsetWidth&&f>7&&n.getBoundingClientRect().width>76;)n.style.fontSize=--f+'px';$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival);
@@ -4104,7 +4104,7 @@ function changePaddle(id){shop.eq.paddle=id;saveShop();rivalWears=rivalSkin();
  const wear=(m,c,skin)=>{if(!m)return;const old=m.material,k=skin&&PADDLES[skin];m.material=paddleMat(c,skin);m.userData.col=k&&k.paint?k.col:c;old.dispose()};
  wear(me,0x1478ff,id);wear(foe,A.rival,rivalWears);mates.forEach((m,i)=>wear(m,i?A.rival:0x1478ff,i?rivalWears:id));hudPaddles()}
 function pickPaddle(){if(state!=='play')return;state='pause';tilt=0;controls();sfx('tap');
- const o=document.createElement('div');o.id='pick';o.innerHTML='<div class="box"><h3>Your name</h3><input maxlength="10" placeholder="PLAYER 1" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false"><h3>Your paddles</h3><div class="grid"></div><button class="done">Back to game</button></div>';
+ const o=document.createElement('div');o.id='pick';o.innerHTML='<div class="box"><h3>Your name</h3><input maxlength="8" placeholder="PLAYER 1" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false"><h3>Your paddles</h3><div class="grid"></div><button class="done">Back to game</button></div>';
  const close=()=>{o.remove();state='play';controls()},grid=o.querySelector('.grid');
  for(const id of Object.keys(PADDLES).filter(id=>owns('paddle',id))){const b=document.createElement('button'),c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
   if(PADDLES[id].paint)x.drawImage(skinCanvas(id),0,0);else{x.fillStyle='#1478ff';x.fillRect(0,0,256,64)}
