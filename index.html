@@ -1171,7 +1171,9 @@ addEventListener('pointerdown',e=>{sound();if(e.target.closest&&e.target.closest
 addEventListener('touchend',sound,true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 function burst(p,c){for(let i=0;i<12;i++){const m=box(.14,.14,.14,mat(c,.8),p.x,p.y,p.z,table);sparks.push({m,t:.5,v:new THREE.Vector3(Math.random()*6-3,Math.random()*5,Math.random()*6-3)})}}
-let msgT=0;const say=(t,s=1.2)=>{cueSound(t);const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
+let msgT=0;const say=(t,s=1.2)=>{cueSound(t);
+ // no call-outs once play starts, only the intro and GO; the rest is told by what you see and hear
+ if(!(fly>0)&&t!=='GO!')return;const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
 const trails=[],tGeo=new THREE.SphereGeometry(.26,10,8);
 const flakes=[];
 function storm(dt){const c=$('storm'),on=false,w=innerWidth,h=innerHeight;
