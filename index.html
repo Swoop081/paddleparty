@@ -267,7 +267,7 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #unbox{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a1020f7;padding:24px;text-align:center}
 #unbox canvas{width:min(100%,320px);height:auto}#unbox canvas.wobble{animation:wobble .42s ease-in-out infinite}
 @keyframes wobble{25%{transform:rotate(-9deg) scale(1.03)}75%{transform:rotate(9deg) scale(1.08)}}
-#unbox small{font:italic 900 18px system-ui,sans-serif;text-transform:uppercase;color:#5aa9ff}#unbox.r1 small{color:#b974ff}#unbox.r2 small{color:#ffc31e}
+#unbox small{font:italic 900 18px system-ui,sans-serif;text-transform:uppercase;color:#5aa9ff}#unbox.u1 small{color:#b974ff}#unbox.u2 small{color:#ffc31e}
 #unbox b{font:italic 900 34px system-ui,sans-serif;text-transform:uppercase;color:#fff}
 #unbox button{width:min(100%,280px);height:48px;border:0;border-radius:3px;background:#ffb000;color:#101830;font:italic 900 20px system-ui,sans-serif;text-transform:uppercase}
 #unbox button.alt{background:#ffffff1a;color:#fff}
@@ -390,6 +390,50 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #msg.tip{top:calc(env(safe-area-inset-top) + 150px)!important}
 .rec{display:flex;gap:8px;margin-top:10px;width:100%}.rec span{flex:1;display:flex;flex-direction:column;background:#ffffff14;border-radius:3px;padding:6px 4px;font:700 12px var(--face);text-transform:uppercase;text-align:center;color:#aab6d4}
 .rec b{font:italic 900 24px var(--face);color:#fff}.rec b.new{color:var(--gold)}
+/* ---------- premium shop ---------- */
+#shop{background:radial-gradient(120% 70% at 50% 0,#3f7bff 0,#2a2fa8 38%,#1a0f55 70%,#0d0830);isolation:isolate}
+#shop::before{content:'';position:absolute;left:50%;top:60px;width:1100px;height:1100px;margin:-550px 0 0 -550px;z-index:-1;pointer-events:none;background:repeating-conic-gradient(#ffffff14 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 72%);mask:radial-gradient(closest-side,#000 10%,transparent 72%);animation:turn 40s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#shop h2{font:italic 900 46px var(--face);letter-spacing:.02em;color:#ffd83a;-webkit-text-stroke:7px #3a1670;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #0007)}
+#shop .back{width:46px;height:46px;border-radius:10px;border:2px solid #fff;background:linear-gradient(#ff77c4,#d42483);box-shadow:0 4px 0 #7d0f4c}
+#shop .purse{border-radius:10px;border:2px solid #ffd83a;background:linear-gradient(#3a2a86,#190f4a);box-shadow:0 4px 0 #0007,inset 0 0 12px #ffd83a55;font:italic 900 23px var(--face)}
+#shop nav{gap:8px;margin:14px 0 10px}
+#shop nav button,#shop nav button.on{height:44px;border-radius:9px;border:2px solid #ffffff55;background:linear-gradient(#5a55c8,#35308c);box-shadow:0 4px 0 #17114e;color:#fff;font:italic 900 19px var(--face);text-shadow:0 2px 0 #0008}
+#shop nav button.on{background:linear-gradient(#ffe259,#ffa000);border-color:#fff7c2;box-shadow:0 4px 0 #a85a00;color:#3a1c00;text-shadow:0 1px 0 #fff8}
+#shop .scroll{overflow-x:hidden}
+#shop .note{font:700 14px var(--face);text-shadow:0 2px 0 #0007;margin:6px 0 10px}
+#shop .sec{position:relative;margin:14px 0 6px;--a:#2fd0ff;--b:#1668d8}
+#shop .sec.s-patterns{--a:#3fe08a;--b:#0d8a63}#shop .sec.s-glowing{--a:#d27bff;--b:#7222d0}#shop .sec.s-showpieces{--a:#ffd83a;--b:#e07800}#shop .sec.s-christmas{--a:#ff5566;--b:#b3102c}
+#shop h3{margin:0 auto 12px;width:max-content;max-width:88%;padding:7px 34px 9px;text-align:center;font:italic 900 24px var(--face);color:#fff;text-shadow:0 3px 0 #0008;background:linear-gradient(var(--a),var(--b));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 3px 0 #fff7,inset 0 -4px 0 #0004}
+#shop .sec.s-christmas{margin:10px -6px 14px;padding:12px 6px 14px;border-radius:12px;border:3px solid #ffd83a;background:linear-gradient(#a50f2c,#5c0620 60%,#0d4a2a);box-shadow:0 0 22px #ff405a88}
+#shop .sec.s-christmas::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:10px;background:radial-gradient(circle,#fff 0 2.2px,transparent 3px) 0 0/90px 110px,radial-gradient(circle,#fffc 0 1.6px,transparent 2.4px) 40px 50px/70px 90px;animation:snow 9s linear infinite;opacity:.65}
+@keyframes snow{to{background-position:0 330px,40px 410px}}
+#shop .grid{gap:12px;padding-bottom:4px}
+#shop .item,#shop .r0,#shop .r1,#shop .r2{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:6px 6px 10px;border-radius:12px;border:3px solid #9fe4ff;border-top:3px solid #9fe4ff;background:linear-gradient(#2f9dff,#1c4fbe 55%,#122a78);box-shadow:0 6px 0 #0a1450,0 10px 16px #0007}
+#shop .r1{border-color:#efc4ff;background:linear-gradient(#b85cff,#6d22c4 55%,#360c74);box-shadow:0 6px 0 #25064f,0 0 18px #c46bff99}
+#shop .r2{border-color:#fff1a6;background:linear-gradient(#ffcb3a,#e8780a 55%,#8a2f00);box-shadow:0 6px 0 #5c1f00,0 0 20px #ffc93aaa}
+#shop .item.xm{border-color:#fff;background:linear-gradient(#ff4d60,#c2142f 55%,#6e0719);box-shadow:0 6px 0 #3d030d,0 8px 14px #0007}
+#shop .item canvas{border-radius:8px;background:radial-gradient(closest-side,#ffffff70,#ffffff14 55%,transparent),repeating-conic-gradient(from 6deg at 50% 50%,#ffffff1c 0 9deg,transparent 9deg 24deg),#0000002e}
+#shop .item.r1::after,#shop .item.r2::after{content:'';position:absolute;top:-20%;bottom:-20%;width:34px;left:-70px;background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transform:skewX(-20deg);pointer-events:none;animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-70px}85%,100%{left:130%}}
+#shop .item b{font:italic 900 19px var(--face);line-height:1.05;text-shadow:0 2px 0 #0009;margin-top:8px}
+#shop .item small{font:800 11px var(--face);letter-spacing:.12em;color:#fff;opacity:.85;margin:3px 0 8px}
+#shop .item button,#shop .item button.sure{margin-top:auto;height:42px;flex:none;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:9px;border:2px solid #d9ffb0;background:linear-gradient(#9bf23c,#3fae14 55%,#2f9408);box-shadow:0 4px 0 #165200;color:#fff;font:italic 900 21px var(--face);text-shadow:0 2px 0 #0008}
+#shop .item button:active,#shop nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+#shop .item button.sure{background:linear-gradient(#ffe259,#ff9800);border-color:#fff7c2;box-shadow:0 4px 0 #a85a00;animation:beat .6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.05)}}
+#shop .item button.own{background:linear-gradient(#5fc4ff,#1878d8);border-color:#cdeeff;box-shadow:0 4px 0 #0a3f7d;color:#fff}
+#shop .item button.own.on{background:#00000045;border-color:#ffffff55;box-shadow:none}
+#shop .item.box canvas{max-width:230px;background:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-2deg)}}
+#shop .item.box::before{content:'';position:absolute;left:50%;top:100px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(#ffffff26 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:turn 18s linear infinite}
+#shop .item.box.r2{background:linear-gradient(#7b3fd6,#3a1583 55%,#1c0850)}
+#shop .item.box>*{position:relative}#shop .item.box b{font-size:28px}#shop .grid.one{gap:18px}
+#unbox{background:radial-gradient(circle,#3b3fc0,#140b48 65%,#0a0626);overflow:hidden}
+#unbox::before{content:'';position:absolute;left:50%;top:44%;width:1000px;height:1000px;margin:-500px 0 0 -500px;background:repeating-conic-gradient(#ffffff20 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 75%);mask:radial-gradient(closest-side,#000 15%,transparent 75%);animation:turn 14s linear infinite}
+#unbox.u2::before{background:repeating-conic-gradient(#ffd83a55 0 8deg,transparent 8deg 20deg)}#unbox.u1::before{background:repeating-conic-gradient(#d27bff55 0 8deg,transparent 8deg 20deg)}
+#unbox>*{position:relative}#unbox button{border-radius:10px;background:linear-gradient(#9bf23c,#2f9408);box-shadow:0 4px 0 #165200;color:#fff}
+#shop #unbox button.alt{background:#ffffff22;box-shadow:0 4px 0 #0006}
 </style><div id="mp"><b><i>MATCH POINT</i></b></div><div id="hud"><div id="clock">0:00</div><button class="icon" id="pause" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.5.6 2.3-1.6 2.4 2.4-1.6 2.3.6 1.5 2.6.5v3.4l-2.6.5-.6 1.5 1.6 2.3-2.4 2.4-2.3-1.6-1.5.6-.5 2.6h-3.4l-.5-2.6-1.5-.6-2.3 1.6-2.4-2.4 1.6-2.3-.6-1.5-2.7-.5v-3.4l2.7-.5.6-1.5-1.6-2.3 2.4-2.4 2.3 1.6 1.5-.6zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 000-6.8z"/></svg></button><div id="mid"><div id="name"></div><div id="goal"></div></div><div id="row"><div class="side" id="you"><img id="a1" alt=""><div><span>PLAYER 1</span><b id="s1">0</b><div class="pips" id="p1"></div></div></div><div class="side" id="them"><img id="a2" alt=""><div><span id="l2">PLAYER 2</span><b id="s2">0</b><div class="pips" id="p2"></div></div></div></div></div>
 <div id="aura"></div><canvas id="storm"></canvas><div id="gsnow"></div><div id="windbar"></div><div id="verdict"></div><div id="msg"></div>
 <button class="ctl" id="power"></button><button class="ctl" id="tl">◀ Tilt</button><button class="ctl" id="tr">Tilt ▶</button>
@@ -3108,15 +3152,19 @@ const untilMidnight=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMont
 const owns=(k,id)=>id===SHOPKINDS[k][2]||shop.own.includes(k+':'+id);
 function preview(k,id){const c=document.createElement('canvas');c.width=300;c.height=190;const x=c.getContext('2d'),it=SHOPKINDS[k][1][id];
  const bar=(px,py,w,h,src)=>{x.save();x.shadowColor='#000a';x.shadowBlur=14;x.shadowOffsetY=10;x.drawImage(src,px,py,w,h);x.restore()};
- if(k==='paddle')bar(30,66,240,58,skinCanvas(id));
+ if(k==='paddle'){const src=skinCanvas(id);x.save();x.translate(150,95);x.rotate(-.17);
+  x.fillStyle='#0006';x.beginPath();x.ellipse(6,62,112,13,0,0,7);x.fill();
+  x.drawImage(src,-128,-18,256,62);x.fillStyle='#000a';x.fillRect(-128,-18,256,62);x.drawImage(src,-128,-31,256,62);
+  x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(-128,-31,256,62);x.restore();
+  for(const[px,py,r]of[[40,40,13],[262,52,9],[238,154,12],[66,150,7]].slice(0,it.r===2||it.xmas?4:it.r===1?3:1)){x.fillStyle='#fff';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.24:r;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.fill()}}
  else if(k==='trail'){const cols=it.c||['#ffffff'];for(let i=16;i>=0;i--){x.globalAlpha=1-i/19;x.fillStyle=cols[i%cols.length];x.beginPath();x.arc(228-i*11,70+i*5,28-i*1.3,0,7);x.fill()}x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.arc(228,70,30,0,7);x.fill()}
  else{x.font='44px sans-serif';x.textAlign='center';x.textBaseline='middle';const e=it.e||[''];if(!it.e){x.fillStyle='#fff';x.fillText('None',150,95)}[[70,60],[150,95],[232,55],[95,142],[205,138]].forEach(([p,q],i)=>x.fillText(e[i%e.length],p,q))}
  return c}
 let shopTab='paddles';
-function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r;d.append(preview(k,id));
+function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r+(it.xmas?' xm':'');d.append(preview(k,id));
  d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.xmas?'Christmas':it.solid||id==='classic'?'Colour':it.r===2?'Showpiece':it.r===1?'Glowing':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
- if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
+ if(owns(k,id)){const on=shop.eq[k]===id;b.className=on?'own on':'own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
  else buyButton(b,d,price(it),()=>{shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()});
  return d}
 function buyButton(b,d,cost,go){b.innerHTML='<i class="coin"></i>'+cost;b.onclick=()=>{
@@ -3140,7 +3188,7 @@ function openBox(key){const B=BOXES[key],tiers=[0,1,2].filter(t=>boxPool(B,t).le
  const pool=boxPool(B,tier),id=pool[Math.random()*pool.length|0],it=PADDLES[id];
  shop.own.push('paddle:'+id);saveShop();
  const o=document.createElement('div');o.id='unbox';const art=boxArt(B);art.className='wobble';o.append(art);$('shop').append(o);sfx('claim');
- setTimeout(()=>{if(!o.isConnected)return;o.innerHTML='<small>'+['New paddle','Glowing paddle','Showpiece paddle'][it.r]+'</small>';o.className='r'+it.r;o.append(preview('paddle',id));
+ setTimeout(()=>{if(!o.isConnected)return;o.innerHTML='<small>'+['New paddle','Glowing paddle','Showpiece paddle'][it.r]+'</small>';o.className='u'+it.r;o.append(preview('paddle',id));
   o.insertAdjacentHTML('beforeend','<b>'+it.n+'</b>');
   const done=eq=>{if(eq){shop.eq.paddle=id;saveShop()}sfx('tap');openShop()};
   for(const[label,eq,cls]of[['Equip',true,''],['Keep for later',false,'alt']]){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>done(eq);o.append(b)}
@@ -3156,10 +3204,10 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
  const sc=el.querySelector('.scroll'),all=Object.keys(PADDLES).filter(id=>id!=='classic');
  const left=32-new Date().getDate();
  const note=t=>sc.insertAdjacentHTML('beforeend','<div class="note">'+t+'</div>');
- const grid=(cards,one)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);sc.append(g)};
+ const grid=(cards,one,into=sc)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);into.append(g)};
  const head=t=>sc.insertAdjacentHTML('beforeend','<h3>'+t+'</h3>');
  // one heading and grid per category, all down one page
- const section=(title,ids,info)=>{if(!ids.length)return;head(title);if(info)note(info);grid(ids.map(id=>itemCard(['paddle',id])))};
+ const section=(title,ids,info)=>{if(!ids.length)return;const z=document.createElement('section');z.className='sec s-'+title.toLowerCase();z.innerHTML='<h3>'+title+'</h3>'+(info?'<div class="note">'+info+'</div>':'');grid(ids.map(id=>itemCard(['paddle',id])),false,z);sc.append(z)};
  if(shopTab==='paddles'){const d=restockIn();note('New stock every Monday: '+(d>1?d+' days':'1 day')+' to go. Every level hides a coin.');
   if(xmasOn())section('Christmas',all.filter(id=>PADDLES[id].xmas),'Seasonal: on sale until 31 December, '+(left>1?left+' days left':'last day')+'.');
   SHELVES.forEach(([title],i)=>section(title,shelf(i)))}
