@@ -880,6 +880,12 @@ function groundTex(){return canvasTex('ground'+A.theme+(A.theme==='beach'?vari:'
   for(let i=0;i<220;i++){x.fillStyle=['#ffd60a','#ff4d6d','#4cc9f0','#80ed99'][rnd(4)|0];x.fillRect(rnd(w),rnd(h),5,5)}}
 })}
 const flat=(w,d,tex,y,p=world)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex,roughness:A.theme==='ice'?.3:.85}));o.rotation.x=-Math.PI/2;o.position.y=y;o.receiveShadow=true;p.add(o);return o};
+// wear a shop paddle and the computer picks a different one that costs the same
+function rivalSkin(){const mine=PADDLES[shop.eq.paddle];if(!mine||shop.eq.paddle==='classic')return;
+ const pool=Object.keys(PADDLES).filter(id=>id!=='classic'&&id!==shop.eq.paddle&&price(PADDLES[id])===price(mine)&&(!PADDLES[id].xmas||mine.xmas));
+ // and one you can tell apart from yours at a glance
+ const far=id=>{const x=PADDLES[id].col,y=mine.col;return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))>150},apart=pool.filter(far),from=apart.length?apart:pool;
+ return from[Math.random()*from.length|0]}
 function capsule(w,c,skin){const soft=A.theme!=='circus',g=new THREE.BoxGeometry(w,.42,.46,soft?24:1,1,1),k=skin&&PADDLES[skin];
  const t=k&&k.paint?skinTex(skin):null;
  const face=new THREE.MeshStandardMaterial(t?{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k.glow||.3,roughness:.45}:{color:c,emissive:c,emissiveIntensity:.45,roughness:.5});
@@ -1000,9 +1006,9 @@ function build(){
  
  scenery();
  logs=[];tops=[];saw=null;blade=null;spin=noSpin();flicks=0;foeFlicks=0;lunge=[null,null];topWait=[5,9,13];bird=null;
- me=capsule(shore?2:A.theme==='jungle'?2.2:2.4,0x1478ff,shop.eq.paddle);me.position.z=PZ;
- foe=boss()?null:capsule(shore?2:A.theme==='jungle'?2.2:2.4,A.rival);if(foe)foe.position.z=-PZ;
- if(shore){mates=[capsule(2,0x1478ff,shop.eq.paddle),capsule(2,A.rival)];mates[0].position.z=-2.6;mates[1].position.z=2.6}
+ const theirs=rivalSkin();me=capsule(shore?2:A.theme==='jungle'?2.2:2.4,0x1478ff,shop.eq.paddle);me.position.z=PZ;
+ foe=boss()?null:capsule(shore?2:A.theme==='jungle'?2.2:2.4,A.rival,theirs);if(foe)foe.position.z=-PZ;
+ if(shore){mates=[capsule(2,0x1478ff,shop.eq.paddle),capsule(2,A.rival,theirs)];mates[0].position.z=-2.6;mates[1].position.z=2.6}
  if(soccer&&vari!==1){
   for(const z of[-L,L])for(const s of[-1,1])box(W-GOAL,.7,.3,mat(A.line,.3),s*(GOAL+(W-GOAL)/2),0,z,table);}
  if(A.theme==='ice'){for(let i=0;i<2;i++){const p=penguin(table);p.userData.i=i;p.userData.hit=0;p.position.set(i?2:-2,0,i?1.4:-1.4);bumps.push(p)}
