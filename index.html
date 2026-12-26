@@ -1040,13 +1040,25 @@ const SFX={
  tap:t=>{note(700,t,.07,.2,'sine',fxg,1100)}};
 // recorded sounds and tunes (art/snd.js); anything without a recording still uses the little synth above
 const BUF={},BUFS={};let sndAsked=false,tune=null;
-function loadSounds(){if(!window.SND||sndAsked||!ac)return;sndAsked=true;
- const dec=u=>new Promise((ok,no)=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);ac.decodeAudioData(a.buffer,ok,no)});
+const THS={},thAsked={},lastAt={};let nextAmb=0;
+const dec=u=>new Promise((ok,no)=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);ac.decodeAudioData(a.buffer,ok,no)});
+const playing=()=>(state==='play'||state==='pause')&&A;
+function themeSounds(k){if(!ac||thAsked[k])return;thAsked[k]=1;const el=document.createElement('script');el.src='art/snd-'+k+'.js';el.onerror=()=>{delete thAsked[k];el.remove()};
+ el.onload=()=>{const d=window.SNDT&&window.SNDT[k];if(!d)return;const T=THS[k]={fx:{},cue:{},amb:[]};
+  for(const g of['fx','cue'])for(const n in d[g])Promise.all(d[g][n].map(dec)).then(v=>T[g][n]=v).catch(()=>{});
+  Promise.all(d.amb.map(dec)).then(v=>T.amb=v).catch(()=>{});
+  if(d.song)dec(d.song.src).then(b=>BUFS[k]={b,at:d.song.at,len:d.song.len}).catch(()=>{});delete window.SNDT[k]};
+ document.head.appendChild(el)}
+function playBuf(v,vary,vol){const i=Math.random()*v.length|0,o=ac.createBufferSource(),b=v[i],t=ac.currentTime+.005;
+ // a long noise doesn't pile up on itself
+ if(t-(lastAt[b.length]||-9)<(b.duration>.8?.45:.05))return;lastAt[b.length]=t;o.buffer=b;if(vary)o.playbackRate.value=.95+Math.random()*.1;
+ if(vol){const g=ac.createGain();g.gain.value=vol;o.connect(g).connect(fxg)}else o.connect(fxg);o.start(t)}
+function cueSound(text){const v=playing()&&THS[A.theme]&&THS[A.theme].cue[text];if(v&&!muted&&ac&&ac.state==='running')playBuf(v)}
+function loadSounds(){if(playing())themeSounds(A.theme);if(!window.SND||sndAsked||!ac)return;sndAsked=true;
  for(const k in SND.fx)Promise.all(SND.fx[k].map(dec)).then(v=>BUF[k]=v).catch(()=>{});
  for(const k in SND.songs)dec(SND.songs[k].src).then(b=>BUFS[k]={b,at:SND.songs[k].at,len:SND.songs[k].len}).catch(()=>{})}
-function sfx(n){if(muted||!ac||ac.state!=='running')return;const v=BUF[n],t=ac.currentTime+.005;
- if(v){const o=ac.createBufferSource();o.buffer=v[Math.random()*v.length|0];if(/^(hit|rival|wall|baa|splat)$/.test(n))o.playbackRate.value=.95+Math.random()*.1;o.connect(fxg);o.start(t)}
- else if(SFX[n])SFX[n](t)}
+function sfx(n){if(muted||!ac||ac.state!=='running')return;const T=playing()&&THS[A.theme],v=T&&T.fx[n]||BUF[n];
+ if(v)playBuf(v,/^(hit|rival|wall|baa|splat|crack|penguin|spin)$/.test(n));else if(SFX[n])SFX[n](ac.currentTime+.005)}
 function stopTune(){if(tune){try{tune.o.stop()}catch(e){}tune=null}}
 const N=m=>440*Math.pow(2,(m-69)/12);
 SFX.roar=t=>{note(130,t,1.7,.3,'sawtooth',undefined,48);note(95,t+.05,1.6,.25,'square',undefined,40);hiss(t,1.5,.22,420,'bandpass')};
@@ -1065,7 +1077,9 @@ function beat(S,i,t,d){const len=S.chords.length*8,p=i%len,c=S.chords[p/8|0],s=p
  if(S.drums){if(s===0||s===4)note(140,t,.16,.3,'sine',mus,48);if(s===2||s===6)hiss(t,.09,.09,1800,'bandpass',mus);hiss(t,.035,s%2?.05:.025,7000,'highpass',mus)}
  else if(s%2)hiss(t,.05,.02,8000,'highpass',mus)}
 function pump(){if(!ac||ac.state!=='running')return;const now=ac.currentTime;loadSounds();
- const inGame=state==='play'||state==='pause',want=inGame?(A&&A.theme==='farm'?'farm':'play'):'menu';
+ const inGame=state==='play'||state==='pause',want=inGame?(A&&(BUFS[A.theme]||A.theme==='farm')?A.theme:'play'):'menu';
+ const amb=state==='play'&&A&&THS[A.theme]&&THS[A.theme].amb;
+ if(!amb||!amb.length)nextAmb=now+3;else if(now>nextAmb){nextAmb=now+6+Math.random()*8;if(!muted)playBuf(amb,true,.8)}
  if(want!==song){song=want;step8=0;nextT=now+.08;stopTune()}
  const rec=BUFS[song];
  if(rec){if(!tune){const o=ac.createBufferSource(),g=ac.createGain();o.buffer=rec.b;o.loop=true;o.loopStart=rec.at;o.loopEnd=rec.at+rec.len;g.gain.value=.62;o.connect(g).connect(mus);o.start(now+.05,rec.at);tune={o}}
@@ -1082,7 +1096,7 @@ addEventListener('pointerdown',e=>{sound();if(e.target.closest&&e.target.closest
 addEventListener('touchend',sound,true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 function burst(p,c){for(let i=0;i<12;i++){const m=box(.14,.14,.14,mat(c,.8),p.x,p.y,p.z,table);sparks.push({m,t:.5,v:new THREE.Vector3(Math.random()*6-3,Math.random()*5,Math.random()*6-3)})}}
-let msgT=0;const say=(t,s=1.2)=>{const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
+let msgT=0;const say=(t,s=1.2)=>{cueSound(t);const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
 const trails=[],tGeo=new THREE.SphereGeometry(.26,10,8);
 const flakes=[];
 function storm(dt){const c=$('storm'),on=false,w=innerWidth,h=innerHeight;
