@@ -3367,27 +3367,36 @@ let tsu=null;
 function tsuScene(){
  const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');x.fillStyle='#1f8a9e';x.fillRect(0,0,128,1024);
  for(let i=0;i<300;i++){const u=rnd(128),v=rnd(1024),r=7+rnd(18);x.strokeStyle=['#3fb0bc','#146878','#8ad8dc','#eafcff'][i%9?i%3:3];x.lineWidth=2+rnd(3);x.beginPath();x.arc(u,v,r,3.6,5.8);x.stroke()}
- const sea=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),log=mat(0x9a7044,.16),rope=mat(0xe8d4a0,.3);
+ const map=vari===1?new THREE.CanvasTexture(c):canvasOf(IMG.xfloor);if(vari!==1){map.wrapS=map.wrapT=THREE.MirroredRepeatWrapping;map.repeat.set(1,2.5)}
+ const sea=new THREE.MeshBasicMaterial({map,color:vari===1?0xffffff:0x72b4c4}),log=mat(0x9a7044,.16),rope=mat(0xe8d4a0,.3);
  for(const s of[-1,1]){box(4,.1,L*2+2,sea,s*(W+2.5),-.5,0,table);
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,L*2+.4,14),log);m.rotation.x=Math.PI/2;m.position.set(s*(W+.36),-.05,0);table.add(m);
   for(let z=-L+1;z<L;z+=3.2){const r=new THREE.Mesh(new THREE.TorusGeometry(.37,.07,8,20),rope);r.position.set(s*(W+.36),-.05,z);table.add(r)}}
 }
 function tsuSetup(){
  const Z=tsu;Object.assign(Z,{T:0,knocks:0,dir:1,warned:false,foam:[],puff:[]});
- if(vari===0){const m=new THREE.MeshBasicMaterial({color:0x1478b8,transparent:true,opacity:.7,depthWrite:false});
-  for(let i=0;i<14;i++){const g=new THREE.Group(),x=(i%5-2)*1.9+rnd(.6);
-   for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.66,.02,.16),m);a.position.x=s*.22;a.rotation.y=s*.6;g.add(a)}
-   g.position.set(x,-.16,-L+1+i*1.25);table.add(g);Z.foam.push(g)}}
- if(vari===2)[[-2.6,-3.4],[2.4,-1.3],[-1.6,1.4],[2.8,3.5]].forEach(([x,z],i)=>{const o=pic(IMG.puffer,1,.5);table.add(o);Z.puff.push({o,x,z,t:i*1.3,k:.4,was:false,shadow:softShadow(x,z,1.8,1.2)})})
+ if(vari===0){const t=canvasOf(IMG.foam);t.wrapT=THREE.RepeatWrapping;t.wrapS=THREE.ClampToEdgeWrapping;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(W*2,L*2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.72,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-.2;table.add(m);Z.foam=m}
+ if(vari===2){
+  // the fish sits in the water: its underside fades to lagoon blue and ripples spread around it
+  const im=IMG.puffer,c=document.createElement('canvas');c.width=im.width;c.height=Math.round(im.height*.84);const g=c.getContext('2d');g.drawImage(im,0,0);
+  g.globalCompositeOperation='source-atop';let q=g.createLinearGradient(0,c.height*.66,0,c.height);q.addColorStop(0,'rgba(60,196,205,0)');q.addColorStop(1,'rgba(60,196,205,.9)');g.fillStyle=q;g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation='destination-out';q=g.createLinearGradient(0,c.height*.8,0,c.height);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=q;g.fillRect(0,0,c.width,c.height);
+  const rc=document.createElement('canvas');rc.width=rc.height=256;const r=rc.getContext('2d');for(const[rad,wd,al]of[[112,9,.95],[92,5,.5]]){r.shadowColor='#fff';r.shadowBlur=12;r.strokeStyle='rgba(255,255,255,'+al+')';r.lineWidth=wd;r.beginPath();r.arc(128,128,rad,0,7);r.stroke()}
+  const rt=new THREE.CanvasTexture(rc);Z.h=c.height/c.width;
+  [[-2.6,-3.4],[2.4,-1.3],[-1.6,1.4],[2.8,3.5]].forEach(([x,z],i)=>{const o=pic(c,1,.04);o.material.alphaTest=.05;table.add(o);
+   const rings=[0,.5].map(off=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:rt,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,-.19,z);table.add(m);return{m,off}});
+   Z.puff.push({o,x,z,t:i*1.3,k:.4,was:false,rings})})}
 }
 function tsuStep(dt){
  const Z=tsu,T=(Z.T+=dt),live=state==='play';
- if(vari===0){const u=T%6,d=Math.floor(T/6)%2?-1:1;if(u>4.8&&!Z.warned){Z.warned=true;if(live)say('TIDE IS TURNING',.8);sfx('spin')}if(d!==Z.dir){Z.dir=d;Z.warned=false;if(live)say(d>0?'PULL \u25BC':'\u25B2 PULL',.7)}
-  for(const g of Z.foam){g.rotation.y=Z.dir>0?Math.PI:0;g.position.z+=Z.dir*dt*(u>4.8?1.5:5);if(g.position.z*Z.dir>L-.5)g.position.z=-Z.dir*(L-.5)}}
+ if(vari===0){const u=T%6,d=Math.floor(T/6)%2?-1:1;if(u>4.8&&!Z.warned){Z.warned=true;if(live)say('TIDE IS TURNING',.8);sfx('spin')}if(d!==Z.dir){Z.dir=d;Z.warned=false;if(live)say(d>0?'TIDE COMING IN':'TIDE GOING OUT',.8)}
+  Z.foam.material.map.offset.y+=Z.dir*dt*(u>4.8?.07:.3);Z.foam.material.opacity+=((u>4.8?.35:.72)-Z.foam.material.opacity)*Math.min(1,dt*3)}
  if(vari===1)board.rotation.z=Math.sin(T*1.05)*.13*Math.min(1,T/2);
  for(const p of Z.puff){if(live)p.t+=dt;const u=p.t%5.2,warn=u>2&&u<2.9,on=u>=2.9&&u<4.9;
-  p.k+=((on?1:.4)-p.k)*Math.min(1,dt*11);if(on&&!p.was){sfx('spin');burst(new THREE.Vector3(p.x,.5,p.z),0xffd84a)}p.was=on;
-  const w=2.3*p.k*(warn?1+Math.sin(T*30)*.1:1);p.o.scale.set(w,w*IMG.puffer.height/IMG.puffer.width,1);p.o.position.set(p.x+(warn?Math.sin(T*40)*.06:0),.35+p.k*.45+Math.sin(T*2.4+p.x)*.07,p.z);p.shadow.scale.setScalar(.4+p.k*.6)}
+  p.k+=((on?1:.5)-p.k)*Math.min(1,dt*11);if(on&&!p.was){sfx('spin');burst(new THREE.Vector3(p.x,.5,p.z),0xffd84a)}p.was=on;
+  const w=2.3*p.k*(warn?1+Math.sin(T*30)*.1:1);p.o.scale.set(w,w*Z.h,1);p.o.position.set(p.x+(warn?Math.sin(T*40)*.06:0),-.16+Math.sin(T*2.4+p.x)*.05,p.z+.2);
+  for(const r of p.rings){const v=(T*(warn?1.6:.6)+r.off+p.t*.1)%1;r.m.scale.setScalar(w*(.9+v*.75));r.m.material.opacity=(1-v)*.85}}
 }
 function tsuBall(b,h){
  const Z=tsu,q=b.m.position,jolt=()=>{b.read=Math.random()<.28?1.7+Math.random()*.7:0};
