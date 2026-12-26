@@ -447,10 +447,11 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #hmenu{gap:11px;padding:0 16px}
 #hmenu button,#hmenu #tchest,#hmenu button:first-child,#hmenu button:active{position:relative;overflow:hidden;align-items:center;text-align:center;clip-path:none;border:3px solid var(--e);border-radius:12px;padding:9px 16px;color:#fff;background:linear-gradient(var(--a),var(--b) 60%,var(--c));box-shadow:0 5px 0 var(--d),0 8px 14px #0008;--a:#3fb4ff;--b:#1c66d6;--c:#1450ad;--d:#0a2a66;--e:#a8e4ff}
 #hmenu button:first-child{padding:14px 16px;--a:#a6f545;--b:#43b516;--c:#2f9408;--d:#145000;--e:#e2ffc0}
-#hmenu button:nth-child(3){--a:#d584ff;--b:#8a2ee0;--c:#6d1fbb;--d:#300a63;--e:#f0cfff}
+#hmenu #tshop{--a:#d584ff;--b:#8a2ee0;--c:#6d1fbb;--d:#300a63;--e:#f0cfff}
 #hmenu #tchest{--a:#ffe259;--b:#ffa200;--c:#e07c00;--d:#7a3c00;--e:#fff5b8}
-#hmenu button:nth-child(5){--a:#7d86c8;--b:#4a5299;--c:#373e7d;--d:#1b1f49;--e:#c3c9f2}
+#hmenu #hset{--a:#7d86c8;--b:#4a5299;--c:#373e7d;--d:#1b1f49;--e:#c3c9f2}
 #hmenu b{font-size:27px;text-shadow:0 3px 0 #0007}#hmenu button:first-child b{font-size:38px}#hmenu small{font:800 13px var(--face);opacity:1;text-shadow:0 2px 0 #0008}#hmenu #tchest.ready small{color:#fff}
+#hmenu{display:grid;grid-template-columns:1fr 1fr}#hmenu button{grid-column:1/-1}#hmenu #hlevels,#hmenu #hrand{grid-column:auto;padding-left:4px;padding-right:4px;justify-content:center}#hmenu #hlevels b,#hmenu #hrand b{font-size:min(19px,4.7vw);letter-spacing:0;white-space:nowrap}#hmenu #hrand{--a:#ff8fb0;--b:#ea2f6c;--c:#c01c55;--d:#670a2b;--e:#ffd0de}
 #hmenu button::before{content:'';position:absolute;left:6px;right:6px;top:3px;height:38%;border-radius:8px;background:linear-gradient(#ffffff66,#ffffff0d);pointer-events:none}
 #hmenu button:first-child::after,#hmenu #tchest.ready::after{content:'';position:absolute;top:-20%;bottom:-20%;width:40px;left:-80px;background:linear-gradient(90deg,transparent,#ffffffb0,transparent);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
 #hmenu button:active,#menu button:active{transform:translateY(4px)}
@@ -1673,7 +1674,9 @@ const coinKey=()=>key(level*3+vari);
 function coinArt(){if(coinPic)return coinPic;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
  const disc=(r,f)=>{x.fillStyle=f;x.beginPath();x.arc(64,64,r,0,7);x.fill()};disc(62,'#7a4a00');disc(57,'#ffc31e');disc(44,'#e89b00');disc(40,'#ffd84a');
  x.fillStyle='#fff6c0';x.strokeStyle='#b97500';x.lineWidth=4;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?13:30;x.lineTo(64+Math.cos(a)*r,66+Math.sin(a)*r)}x.closePath();x.stroke();x.fill();return coinPic=c}
-function coinSetup(){coin=null;if(shop.got[coinKey()])return;
+// random play: any level, no coin, no star, nothing unlocks
+var lucky=false,lastLucky=-1;
+function coinSetup(){coin=null;if(lucky||shop.got[coinKey()])return;
  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(coinArt()),depthTest:false,fog:false}));m.renderOrder=6;table.add(m);
  coin={m,x:(Math.random()<.5?-1:1)*(1.6+rnd(2)),z:(Math.random()-.5)*2,go:0,cool:0,T:0}}
 function coinStep(dt){const c=coin,m=c.m;c.T+=dt;c.cool-=dt;c.z+=c.go*2.4*dt;
@@ -2910,7 +2913,7 @@ let ballUrl;
 function ballPic(){if(ballUrl)return ballUrl;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='104px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('\u26bd',64,70);return ballUrl=c.toDataURL()}
 function titleScreen(){document.querySelectorAll('img.logo').forEach(i=>i.src=PIC.logo);view='title';closeCard();$('home-screen').style.display='none';$('tbg').src=PIC.title;$('title-screen').style.display='flex';
  $('title-screen').onclick=()=>{sound();sfx('tap');homeScreen()};$('home').onclick=()=>{sfx('tap');homeScreen()}}
-function homeScreen(){view='title';closeCard();$('title-screen').style.display='none';$('hbg').src=PIC.title;$('home-screen').style.display='flex';paintHome()}
+function homeScreen(){view='title';lucky=false;closeCard();$('title-screen').style.display='none';$('hbg').src=PIC.title;$('home-screen').style.display='flex';paintHome()}
 function paintHome(){const n=nextUp(),l=n/3|0;
  $('hstat').innerHTML='<span>'+starImg+stars()+' / '+COUNT+'</span><span><i class="coin"></i>'+shop.coins+'</span>';
  const nav=$('hmenu');nav.textContent='';
@@ -2918,6 +2921,7 @@ function paintHome(){const n=nextUp(),l=n/3|0;
  const leave=()=>{$('home-screen').style.display='none';showMap()};
  row('hadv','Adventure','Level '+num(n)+' · '+ARENAS[l].vars[n%3][0],()=>{leave();intro(n)});
  row('hlevels','Level Select',COUNT+' levels',leave);
+ row('hrand','Random Play','Any level',randomPlay);
  row('tshop','Shop','Paddles and blind boxes',openShop);
  row('tchest','Daily Chest',chestReady()?'Ready to open':'Back in '+untilMidnight(),openChest);
  $('tchest').classList.toggle('ready',chestReady());
@@ -2941,6 +2945,7 @@ PIC.card40='art/card40.jpg';
 PIC.card41='art/card41.jpg';
 PIC.card6='art/card6.jpg';
 function showMap(){
+ lucky=false;$('back').onclick=showMap;
  $('gsnow').textContent='';cine=null;document.body.classList.remove('cine');verdict();state='menu';view='map';world.rotation.z=0;$('msg').textContent='';msgT=0;closeCard();controls();
  $('map').style.display='flex';$('stars').innerHTML=starImg+stars()+' / '+COUNT;snow();
  const path=$('path'),dots=$('dots');path.textContent='';dots.textContent='';
@@ -3012,15 +3017,20 @@ function road(path,nodes){
  path.insertAdjacentHTML('afterbegin','<svg id="road" width="'+P.width+'" height="'+P.height+'"><path d="'+d+'" stroke="#8a4b14" stroke-width="40"/><path d="'+d+'" stroke="#ffe3a3" stroke-width="30"/><path d="'+d+'" stroke="#fff" stroke-width="5" stroke-dasharray="2 18"/></svg>')}
 function snow(){const m=$('fx');if(m.childElementCount)return;for(let i=0;i<26;i++){const f=document.createElement('i');const z=3+rnd(6);
  f.style.cssText='left:'+rnd(100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(6+rnd(8))+'s;animation-delay:-'+rnd(12)+'s';m.append(f)}}
+function randomPlay(){let n;do{n=SEQ[Math.random()*SEQ.length|0]}while(n===lastLucky);lastLucky=n;
+ $('home-screen').style.display='none';$('map').style.display='none';lucky=true;intro(n)}
 function intro(n){sound();const l=n/3|0,v=n%3;pack(ARENAS[l].theme).catch(()=>{});view='intro';level=l;vari=v;
- card('',ARENAS[l].vars[v][0],'Level '+num(n)+' · '+ARENAS[l].name+(beaten(n)?' · Star earned':''),'Play',()=>play(l,v));
+ card('',ARENAS[l].vars[v][0],lucky?'Random Play · '+ARENAS[l].name:'Level '+num(n)+' · '+ARENAS[l].name+(beaten(n)?' · Star earned':''),'Play',()=>play(l,v),lucky?'Main menu':'');
+ $('back').onclick=lucky?homeScreen:showMap;
  const ul=document.createElement('ul');ul.className='rules';for(const t of ARENAS[l].vars[v][1].split('|')){const li=document.createElement('li');li.textContent=t;ul.append(li)}$('info').append(ul);$('info').insertAdjacentHTML('beforeend',bestLine(best[key(n)]))}
 function end(won){
  $('mp').className='';state='menu';view='end';$('msg').textContent='';msgT=0;tilt=0;controls();
- const n=level*3+vari,first=won&&!beaten(n),l=level,v=vari;
+ const n=level*3+vari,first=won&&!lucky&&!beaten(n),l=level,v=vari;
  const after=SEQ[SEQ.indexOf(n)+1];
  if(first){done[key(n)]=1;save();if(after!==undefined)fresh=after}
  const rec=record(n,won),result='<div class="rec"><span>'+(rec.high?'New high score':'Score')+'<b'+(rec.high?' class="new"':'')+'>'+rec.pts+'</b></span><span>'+(rec.quick?'New quickest win':'Time')+'<b'+(rec.quick?' class="new"':'')+'>'+fmt(clock)+'</b></span></div>';
+ if(lucky){won?(confetti(140),sfx('win')):sfx('lose');if(ac)hush=ac.currentTime+2.4;
+  card('',won?'You win!':'So close!',ARENAS[l].vars[v][0]+' · '+ARENAS[l].name,'Next random level',randomPlay,'Main menu');$('back').onclick=homeScreen;$('info').insertAdjacentHTML('beforeend',result);return}
  if(!won){sfx('lose');if(ac)hush=ac.currentTime+2.2;card('','So close!','Have another go at level '+num(n)+'.','Try again',()=>play(l,v));$('info').insertAdjacentHTML('beforeend',result);return}
  confetti(140);sfx('win');if(ac)hush=ac.currentTime+2.6;
  card('★',first?'Level complete!':'You win again!',first?(after!==undefined?'You earned a star. Level '+num(after)+' is unlocking.':'You earned a star. More levels are coming soon.'):'You already have this star.','Continue',showMap,'Play again');
