@@ -262,6 +262,9 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #shop .item button{width:100%;height:38px;border-radius:8px;border:3px solid #fff;background:linear-gradient(#9cf05a,#3fae2c);color:#fff;font:17px Lil,sans-serif;text-shadow:0 2px 0 #0006;padding:0}
 #shop .item button.own{background:linear-gradient(#8f9bd8,#59649f)}#shop .item button.sure{background:linear-gradient(#ffd84a,#f08c00)}
 #shop .item.shake{animation:shake .12s linear 3}
+#shop .rail{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0 -12px;padding:0 12px 6px;scroll-snap-type:x proximity;scroll-padding:0 12px;scrollbar-width:none}
+#shop .rail::-webkit-scrollbar{display:none}
+#shop .rail .item{box-sizing:border-box;flex:0 0 43%;display:flex;flex-direction:column;scroll-snap-align:start}#shop .rail .item button{flex:none;margin-top:auto}
 #shop h3{font:italic 900 20px system-ui,sans-serif;text-transform:uppercase;margin:16px 0 8px;text-align:left}
 #shop .grid.one{grid-template-columns:1fr}#shop .item.box canvas{max-width:200px;margin:0 auto;background:none}#shop .item.box small{text-transform:none;font-size:13px}
 #unbox{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a1020f7;padding:24px;text-align:center}
@@ -3150,6 +3153,7 @@ function boxCard(key){const B=BOXES[key],d=document.createElement('div');d.class
  if([0,1,2].every(t=>!boxPool(B,t).length)){b.className='own';b.textContent='You have them all'}else buyButton(b,d,B.cost,()=>openBox(key));
  return d}
 function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?.scrollTop||0;
+ const slid={};el.querySelectorAll('.rail').forEach(r=>slid[r.dataset.k]=r.scrollLeft);
  el.innerHTML='<header><button class="back" aria-label="Back">‹</button><h2>Shop</h2><div class="purse"><i class="coin"></i>'+shop.coins+'</div></header><nav></nav><div class="scroll"></div>';
  el.style.display='flex';el.querySelector('.back').onclick=()=>{sfx('tap');el.style.display='none';shopButtons()};
  for(const[t,label]of[['paddles','Paddles'],['boxes','Boxes'],['mine','My stuff']]){const b=document.createElement('button');b.textContent=label;b.className=shopTab===t?'on':'';b.onclick=()=>{shopTab=t;sfx('tap');openShop();$('shop').querySelector('.scroll').scrollTop=0};el.querySelector('nav').append(b)}
@@ -3158,12 +3162,15 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
  const note=t=>sc.insertAdjacentHTML('beforeend','<div class="note">'+t+'</div>');
  const grid=(cards,one)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);sc.append(g)};
  const head=t=>sc.insertAdjacentHTML('beforeend','<h3>'+t+'</h3>');
+ // one heading and one sideways-swiping row per category
+ const rail=(title,ids)=>{if(!ids.length)return;head(title);const r=document.createElement('div');r.className='rail';r.dataset.k=shopTab+title;r.append(...ids.map(id=>itemCard(['paddle',id])));sc.append(r)};
  if(shopTab==='paddles'){const d=restockIn();note('New stock every Monday: '+(d>1?d+' days':'1 day')+' to go. Every level hides a coin.');
-  if(xmasOn()){head('Christmas');note('Seasonal. On sale until 31 December, '+(left>1?left+' days left':'last day')+'. Buy one and it is yours to keep.');grid(all.filter(id=>PADDLES[id].xmas).map(id=>itemCard(['paddle',id])))}
-  SHELVES.forEach(([title],i)=>{head(title);grid(shelf(i).map(id=>itemCard(['paddle',id])))})}
+  if(xmasOn()){rail('Christmas',all.filter(id=>PADDLES[id].xmas));note('Seasonal: on sale until 31 December, '+(left>1?left+' days left':'last day')+'.')}
+  SHELVES.forEach(([title],i)=>rail(title,shelf(i)))}
  else if(shopTab==='boxes'){note("A surprise from all "+all.length+" paddles, on the shelf or not. Never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
- else{note('You own '+all.filter(id=>owns('paddle',id)).length+' of '+all.length+' paddles. Tap Equip to use one.');grid(['classic',...all].filter(id=>owns('paddle',id)).map(id=>itemCard(['paddle',id])))}
- sc.scrollTop=keep}
+ else{note('You own '+all.filter(id=>owns('paddle',id)).length+' of '+all.length+' paddles. Tap Equip to use one.');const mine=['classic',...all].filter(id=>owns('paddle',id)),used=new Set();
+  for(const[title,f]of[['Christmas',it=>it.xmas],['Showpieces',it=>it.r===2],['Glowing',it=>it.r===1],['Patterns',(it,id)=>!it.solid&&id!=='classic'],['Colours',()=>true]]){const ids=mine.filter(id=>!used.has(id)&&f(PADDLES[id],id));ids.forEach(id=>used.add(id));rail(title,ids)}}
+ sc.scrollTop=keep;sc.querySelectorAll('.rail').forEach(r=>r.scrollLeft=slid[r.dataset.k]||0)}
 const chestReady=()=>shop.chest!==day();
 function openChest(){if(!chestReady()){card('','Daily chest','Already opened today. The next one is ready in '+untilMidnight()+'.','OK',closeCard);$('hero').style.display='none';$('back').style.display='none';return}
  shop.streak=shop.chest===day(-1)?Math.min(7,shop.streak+1):1;shop.chest=day();const n=1;earn(n);sound();confetti(120);sfx('star');
