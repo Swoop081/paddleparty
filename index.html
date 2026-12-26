@@ -564,6 +564,16 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #map .lv .bg{border-radius:3px}
 #map .lv.now{border-color:#fff6c8 #dca93c #96691a #f7d676;box-shadow:0 0 0 3px #0f1c33,0 8px 0 3px #0f1c33,0 0 20px 6px #ffd23faa}
 #map .lv .num{border:3px solid;border-color:#fff6c8 #dca93c #96691a #f7d676;border-radius:5px;background:linear-gradient(#ffe89a,#f2c14a 48%,#c99425);color:#14233e;box-shadow:0 3px 0 #0f1c33;line-height:38px;transform:skewX(-8deg)}
+#hud .side img{width:44px;height:44px;border-radius:8px;border:3px solid #fff;box-shadow:0 3px 0 #0006;pointer-events:auto;cursor:pointer;transform:none!important}
+#pick{position:fixed;inset:0;z-index:60;background:#060a1ec4;display:flex;align-items:center;justify-content:center;padding:20px}
+#pick .box{width:100%;max-width:360px;max-height:80vh;display:flex;flex-direction:column;gap:12px;background:linear-gradient(#24346e,#141c45);border:3px solid #ffd23f;border-radius:14px;padding:14px;color:#fff;text-align:center}
+#pick h3{margin:0;font:400 24px Lil,Fred,sans-serif;color:#ffd23f}
+#pick .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#pick .grid button{background:#0d1435;border:3px solid #3b4c8f;border-radius:10px;padding:10px 8px;color:#fff;font:700 12px system-ui,sans-serif}
+#pick .grid button.on{border-color:#3fe06a;background:#12402e}
+#pick canvas{display:block;width:100%;margin-bottom:6px;border:2px solid #fff;border-radius:4px}
+#pick p{margin:0;font-size:13px}
+#pick .done{font:400 18px Lil,Fred,sans-serif;background:#ffc31e;color:#3a2400;border:0;border-radius:10px;padding:12px;box-shadow:0 4px 0 #b57400}
 </style><div id="mp"><b><i>MATCH POINT</i></b></div><div id="hud"><div id="clock">0:00</div><button class="icon" id="pause" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.5.6 2.3-1.6 2.4 2.4-1.6 2.3.6 1.5 2.6.5v3.4l-2.6.5-.6 1.5 1.6 2.3-2.4 2.4-2.3-1.6-1.5.6-.5 2.6h-3.4l-.5-2.6-1.5-.6-2.3 1.6-2.4-2.4 1.6-2.3-.6-1.5-2.7-.5v-3.4l2.7-.5.6-1.5-1.6-2.3 2.4-2.4 2.3 1.6 1.5-.6zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 000-6.8z"/></svg></button><div id="mid"><div id="name"></div><div id="goal"></div></div><div id="row"><div class="side" id="you"><img id="a1" alt=""><div><span>PLAYER 1</span><b id="s1">0</b><div class="pips" id="p1"></div></div></div><div class="side" id="them"><img id="a2" alt=""><div><span id="l2">PLAYER 2</span><b id="s2">0</b><div class="pips" id="p2"></div></div></div></div></div>
 <div id="aura"></div><canvas id="storm"></canvas><div id="gsnow"></div><div id="windbar"></div><div id="verdict"></div><div id="msg"></div>
 <button class="ctl" id="power"></button><button class="ctl" id="tl">◀ Tilt</button><button class="ctl" id="tr">Tilt ▶</button>
@@ -600,7 +610,7 @@ const ARENAS=[
  {name:'Dino Valley',theme:'dino',bg:0xffd9a0,floor:0xd9a866,line:0xffffff,rival:0xff3b3b,speed:8,need:0,
   vars:[["Big Stomp","A T-rex stomps and knocks|the ball off course.|First to 5 wins.",["WATCH HIS FOOT","STOMP!"]],["Egg Hatch","Hit an egg twice and a|baby dino runs about.|First to 5 wins.",["CRACK THE EGGS","SOMETHING IS IN THERE"]],["Volcano","The volcano swallows the ball|and spits it back out.|First to 5 wins.",["MIND THE CRATER","IT CAN GO EITHER WAY"]]]},
  {name:'Construction Site',theme:'site',bg:0xdceefa,floor:0xa8764a,line:0xffd23f,rival:0xff3b3b,speed:8,need:0,
-  vars:[["Conveyor Belts","The belts drag the ball|sideways as it crosses.|First to 5 wins.",["MIND THE BELTS","THEY CAN REVERSE"]],["Wrecking Ball","A wrecking ball swings|across the middle.|First to 5 wins.",["HEADS UP","TIME YOUR SHOT"]],["Big Magnet","The magnet pulls the ball,|then pushes it away.|First to 5 wins.",["RED PULLS","BLUE PUSHES"]]]},
+  vars:[["Conveyor Belts","The belts drag the ball|sideways as it crosses.|First to 5 wins.",["MIND THE BELTS","THEY CAN REVERSE"]],["Wrecking Ball","A wrecking ball swings|across the middle.|First to 5 wins.",["HEADS UP","TIME YOUR SHOT"]],["Big Magnet","The magnet slowly spins.|A grey tip fires the ball|right back. First to 5 wins.",["MIND THE GREY TIPS"]]]},
  {name:'Haunted House',theme:'haunt',bg:0x1b2a4a,floor:0x4a3020,line:0xbfffe0,rival:0xff3b3b,speed:8,need:0,
   vars:[["Friendly Ghosts","The ball vanishes|inside a ghost.|First to 5 wins.",["WATCH THE GHOSTS","GUESS WHERE IT GOES"]],["Lights Out","The lights go off.|Follow the glow.|First to 5 wins.",["KEEP YOUR EYES OPEN","LIGHTS OUT SOON"]],["Spider Webs","The webs catch the ball,|then fling it away.|First to 5 wins.",["STICKY WEBS","BE READY"]]]},
  {name:'Under the Sea',theme:'sea',bg:0x2aa9c4,floor:0xd8c493,line:0x0f7f99,rival:0xff3b3b,speed:8,need:0,
@@ -899,12 +909,13 @@ function rivalSkin(){const mine=PADDLES[shop.eq.paddle];if(!mine||shop.eq.paddle
  // and one you can tell apart from yours at a glance
  const far=id=>{const x=PADDLES[id].col,y=mine.col;return Math.hypot((x>>16)-(y>>16),(x>>8&255)-(y>>8&255),(x&255)-(y&255))>150},apart=pool.filter(far),from=apart.length?apart:pool;
  return from[Math.random()*from.length|0]}
+function paddleMat(c,skin){const k=skin&&PADDLES[skin],t=k&&k.paint?skinTex(skin):null;
+ return new THREE.MeshStandardMaterial(t?{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k.glow||.3,roughness:.45}:{color:c,emissive:c,emissiveIntensity:.45,roughness:.5})}
 function capsule(w,c,skin){const soft=A.theme!=='circus',g=new THREE.BoxGeometry(w,.42,.46,soft?24:1,1,1),k=skin&&PADDLES[skin];
- const t=k&&k.paint?skinTex(skin):null;
- const face=new THREE.MeshStandardMaterial(t?{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k.glow||.3,roughness:.45}:{color:c,emissive:c,emissiveIntensity:.45,roughness:.5});
+ const face=paddleMat(c,skin);
  const m=new THREE.Mesh(g,face);m.position.y=.08;m.castShadow=true;table.add(m);
  if(soft){const half=w/2-.3;m.userData={half,w,b:0,bv:0,kids:[],meshes:[{o:m,base:g.attributes.position.array.slice()}]}}
- m.userData.col=t?k.col:c;return m}
+ m.userData.col=k&&k.paint?k.col:c;return m}
 let lean=0,bergs=[],sea=null,fly=0,home={p:new THREE.Vector3(),z:0};
 const LK={sea:['#0a5fa8','#1691d6','#8ae6ff'],fog:0x1780c4,ice:['#e2f7ff','#a9dff8','#4aa9dc'],rim:0xd4f0ff,side:0x2fa3d6,gem:0x5fd8ff,hemi:[0xffffff,0x3a6ea8,.5],sun:[0xfff1d6,.56]};
 function seaTex(){return canvasTex('sea',512,512,(x,w,h)=>{const[deep,mid,lit]=LK.sea;x.fillStyle=deep;x.fillRect(0,0,w,h);
@@ -1019,7 +1030,7 @@ function build(){
  
  scenery();
  logs=[];tops=[];saw=null;blade=null;spin=noSpin();flicks=0;foeFlicks=0;lunge=[null,null];topWait=[5,9,13];bird=null;
- const theirs=rivalSkin();me=capsule(shore?2:A.theme==='jungle'?2.2:2.4,0x1478ff,shop.eq.paddle);me.position.z=PZ;
+ const theirs=rivalSkin();rivalWears=theirs;me=capsule(shore?2:A.theme==='jungle'?2.2:2.4,0x1478ff,shop.eq.paddle);me.position.z=PZ;
  foe=boss()?null:capsule(shore?2:A.theme==='jungle'?2.2:2.4,A.rival,theirs);if(foe)foe.position.z=-PZ;
  if(shore){mates=[capsule(2,0x1478ff,shop.eq.paddle),capsule(2,A.rival,theirs)];mates[0].position.z=-2.6;mates[1].position.z=2.6}
  if(soccer&&vari!==1){
@@ -1067,7 +1078,7 @@ function build(){
  if(A.theme==='ice')ocean();
  world.traverse(o=>{if(o.isMesh&&o.geometry.type!=='PlaneGeometry'&&!o.material.transparent){o.castShadow=true;o.receiveShadow=false}});
  $('aura').className=A.theme==='ice'?'v0':'';{const g=$('gsnow');g.textContent='';if(A.theme==='ice'&&vari<2)for(let i=0;i<16;i++){const f=document.createElement('i'),z=2+rnd(4);f.style.cssText='left:'+rnd(100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(vari===2?3+rnd(3):7+rnd(7))+'s;animation-delay:-'+rnd(14)+'s';g.append(f)}}
- target=0;if(boss())stormSky();resize();$('a1').src=$('a2').src=A.theme==='crash'?crashIcon():A.theme==='cent'?centIcon():A.theme==='aero'?aeroIcon():A.theme==='neon'?neonIcon():A.theme==='blaze'?blazeIcon():A.theme==='gig'?gigIcon():A.theme==='supe'?supeIcon():A.theme==='robo'?roboIcon():A.theme==='volc'?volcIcon():A.theme==='santa'?xmasIcon():A.theme==='train'?trnIcon():A.theme==='vik'?vikIcon():A.theme==='wiz'?wizardIcon():A.theme==='tree'?owlIcon():A.theme==='lab'?frogIcon():A.theme==='race'?turtleIcon():A.theme==='dojo'?foxIcon():A.theme==='castle'?hogIcon():A.theme==='kitchen'?mouseIcon():A.theme==='west'?dilloIcon():A.theme==='outback'?rooIcon():A.theme==='beach'?crabIcon():A.theme==='soccer'?ballPic():A.theme==='jungle'?beaverIcon():A.theme==='circus'?circusIcon():A.theme==='pirate'?'art/pirateface.jpg':A.theme==='farm'?farmIcon():A.theme==='space'?spaceIcon():A.theme==='candy'?PIC.lolbig:A.theme==='dino'?PIC.egg:A.theme==='site'?PIC.magnet:A.theme==='haunt'?PIC.ghost:A.theme==='sea'?PIC.starfish:A.theme==='egypt'?PIC.scarab:PIC.peng;$('name').textContent=A.vars[vari][0];hud();controls();
+ target=0;if(boss())stormSky();resize();hudPaddles();$('name').textContent=A.vars[vari][0];hud();controls();
 }
 let soccerTex;
 function ballMat(){if(A.theme==='aero')return new THREE.MeshStandardMaterial({color:0xffc21f,roughness:.25,emissive:0x8a5200});if(A.theme==='neon')return new THREE.MeshStandardMaterial({color:0x9bff3a,roughness:.2,emissive:0x3f8a10});if(A.theme==='blaze')return new THREE.MeshStandardMaterial({color:0xffd60a,roughness:.25,emissive:0x7a5a00});if(A.theme==='gig')return new THREE.MeshStandardMaterial({color:0xfff23a,roughness:.2,emissive:0x8a7a00});if(A.theme==='supe')return new THREE.MeshStandardMaterial({color:0xff3fc4,roughness:.2,emissive:0x7a0d58});if(A.theme==='robo')return new THREE.MeshStandardMaterial({color:0xc8ff2e,roughness:.2,emissive:0x4a6a00});if(A.theme==='volc')return new THREE.MeshStandardMaterial({color:0x35e0ff,roughness:.2,emissive:0x0a6070});if(A.theme==='santa')return new THREE.MeshStandardMaterial({color:0x12a04a,roughness:.2,emissive:0x04421c});if(A.theme==='train')return new THREE.MeshStandardMaterial({color:0x2f6bff,roughness:.25,emissive:0x061a5a});if(A.theme==='vik')return new THREE.MeshStandardMaterial({color:0xff3b30,roughness:.25,emissive:0x6a0a04});if(A.theme==='wiz')return new THREE.MeshStandardMaterial({color:0xffa322,roughness:.25,emissive:0x8a4200});if(A.theme==='tree')return new THREE.MeshStandardMaterial({color:0x2fc4ff,roughness:.25,emissive:0x0a4a78});if(A.theme==='lab')return new THREE.MeshStandardMaterial({color:0xff9f1c,roughness:.3,emissive:0x6a3300});if(A.theme==='race')return new THREE.MeshStandardMaterial({color:0xc6ff2e,roughness:.3,emissive:0x3a5a00});if(A.theme==='dojo')return new THREE.MeshStandardMaterial({color:0x2f7bff,roughness:.25,emissive:0x0a2a70});if(A.theme==='castle')return new THREE.MeshStandardMaterial({color:0x2f7bff,roughness:.25,emissive:0x0a2a70});if(A.theme==='kitchen')return new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.25,emissive:0x5a2400});if(A.theme==='outback'||A.theme==='west')return new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.3,emissive:0x6a5a20});
@@ -2606,7 +2617,7 @@ function crashSetup(){
 }
 function crashStep(dt){
  const O=crash;O.T+=dt;for(const i of[0,1])O.mix[i]=Math.max(0,O.mix[i]-dt);
- [me,foe].forEach((p,i)=>{if(p&&p.material&&p.material.emissive)p.material.emissive.setHex(O.mix[i]>0&&Math.sin(O.T*18)>0?0x22ffdd:0)});
+ [me,foe].forEach((p,i)=>{if(!p||!p.material.emissive)return;const u=p.material.userData;if(u.glow===undefined)u.glow=p.material.emissive.getHex();p.material.emissive.setHex(O.mix[i]>0&&Math.sin(O.T*18)>0?0x22ffdd:u.glow)});
  const S=O.saucer;if(S){S.cool=Math.max(0,S.cool-dt);S.flash=Math.max(0,S.flash-dt);S.x=Math.sin(O.T*.7)*(W-1.9);
   const y=1+Math.sin(O.T*3)*.12;S.o.position.set(S.x,y,0);S.ring.position.x=S.x;S.ring.material.opacity=S.cool>0?.1:.22+.14*Math.sin(O.T*6);
   S.o.material.rotation=Math.sin(O.T*2.1)*.05+Math.sin(S.flash*30)*.2*S.flash;
@@ -3515,8 +3526,7 @@ function siteSetup(){site={belts:[],wreck:null,mag:null,t:0,turn:8};
  if(vari===1){const sp=wreckSprite(2.7);sp.material.alphaTest=.2;sp.renderOrder=3;table.add(sp);const sh=puck(1.15);sh.renderOrder=1;table.add(sh);
   site.wreck={sp,sh,a:-1.57,x:-3.6,v:0}}
  if(vari===2){const m=siteFlat('magnet',2.3,2.3*SITE.magnet,-.19);table.add(m);const sh=puck(1.35);sh.renderOrder=0;table.add(sh);
-  const rings=[0,1,2].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.93,1,64),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=-.2;table.add(r);return r});
-  site.mag={m,rings,pull:true,t:4}}
+  site.mag={m,a:0,cool:0,flash:0}}
  if(site.wreck)siteWreck(0)}
 function siteWreck(dt){const w=site.wreck,was=w.x;w.a+=dt*1.5;w.x=Math.sin(w.a)*3.6;w.v=dt?(w.x-was)/dt:0;
  const up=Math.abs(Math.sin(w.a));w.sp.position.set(w.x,.75+up*up*.35,0);w.sp.material.rotation=Math.sin(w.a)*.2;w.sh.position.set(w.x,-.214,.1)}
@@ -3524,9 +3534,9 @@ function siteStep(dt){site.t+=dt;
  if(site.belts.length){if((site.turn-=dt)<=0){site.turn=7+rnd(4);for(const c of site.belts)c.dir=-c.dir;say('REVERSE!',.8);sfx('spin')}
   for(const c of site.belts){c.t.offset.x-=c.dir*dt*2.6;c.top.scale.x=c.dir}}
  if(site.wreck)siteWreck(dt);
- const g=site.mag;if(g){if((g.t-=dt)<=0){g.pull=!g.pull;g.t=g.pull?4:3;say(g.pull?'PULL!':'PUSH!',.8);sfx('spin')}
-  g.m.rotation.z=Math.sin(site.t*(g.pull?14:8))*.06;
-  g.rings.forEach((r,i)=>{const k=((site.t*.7+i/3)%1),q=g.pull?1-k:k;r.scale.setScalar(1.3+q*2.6);r.material.color.setHex(g.pull?0xff3b3b:0x35a7ff);r.material.opacity=.75*(1-q)+.1})}}
+ const g=site.mag;if(g){g.a+=dt*.6;g.cool=Math.max(0,g.cool-dt);g.flash=Math.max(0,g.flash-dt*2.5);g.m.rotation.z=g.a;g.m.material.color.setScalar(1+g.flash*.8)}}
+// where the two grey tips are pointing right now
+const magTips=a=>[-.66,.66].map(u=>{const v=-1.05,c=Math.cos(a),n=Math.sin(a);return Math.atan2(-(u*n+v*c),u*c-v*n)});
 // keep the ball's speed, and never let a tug turn it back the way it came
 function steer(b,vx,vz){const way=Math.sign(b.vz)||1,m=Math.hypot(vx,vz)||1;vx*=b.s/m;vz=Math.abs(vz*b.s/m);vx=Math.max(-b.s*.88,Math.min(b.s*.88,vx));
  vz=Math.max(vz,b.s*.45);b.vx=Math.sign(vx)*Math.sqrt(Math.max(0,b.s*b.s-vz*vz));b.vz=way*vz}
@@ -3537,8 +3547,12 @@ function siteBall(b,h){const q=b.m.position;
    const dot=(b.vx-w.v)*nx+b.vz*nz;if(dot<0){let vx=b.vx-2*dot*nx,vz=b.vz-2*dot*nz;const m=Math.hypot(vx,vz)||1;vx*=b.s/m;vz*=b.s/m;
      if(Math.abs(vz)<b.s*.45){vz=(Math.sign(vz)||Math.sign(nz)||1)*b.s*.45;vx=(Math.sign(vx)||1)*Math.sqrt(b.s*b.s-vz*vz)}b.vx=vx;b.vz=vz;
      if(Math.abs(w.v)>2.5){shakeView();say('SMASH!',.6)}burst(q.clone(),0xffd23f);sfx('penguin')}}}
- const g=site.mag;if(g){const d=Math.hypot(q.x,q.z);if(d<4&&d>.1){const a=(g.pull?-1:1)*19*h/d;steer(b,b.vx+q.x*a,b.vz+q.z*a)}
-  if(bounceOff(b,0,0,1.4))burst(q.clone(),g.pull?0xff3b3b:0x35a7ff)}}
+ const g=site.mag;if(g){const way=Math.sign(b.vz)||1;
+  if(bounceOff(b,0,0,1.4)){const at=Math.atan2(q.z,q.x),tip=magTips(g.a).some(t=>Math.abs(Math.atan2(Math.sin(at-t),Math.cos(at-t)))<.36);
+   if(tip){const vx=Math.max(-.6,Math.min(.6,q.x/1.4))*b.s;b.vx=vx;b.vz=-way*Math.sqrt(b.s*b.s-vx*vx);b.zap=Math.sign(b.vz);g.flash=1;say('ZAP!',.5);sfx('penguin');shakeView();burst(q.clone(),0xcfe8ff);burst(q.clone(),0xffffff)}
+   else{if(Math.abs(b.vz)<b.s*.45){b.vz=(Math.sign(b.vz)||Math.sign(q.z)||1)*b.s*.45;b.vx=(Math.sign(b.vx)||1)*Math.sqrt(b.s*b.s-b.vz*b.vz)}burst(q.clone(),0xff3b3b);sfx('wall')}}
+  // a zapped ball flies fast until somebody gets to it
+  if(b.zap){if(Math.sign(b.vz)===b.zap){q.x=Math.max(-W+.32,Math.min(W-.32,q.x+b.vx*h*.7));q.z+=b.vz*h*.7}else b.zap=0}}}
 function siteScene(){
  const orange=new THREE.MeshStandardMaterial({color:0xff6a1a,roughness:.5}),white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}),dark=new THREE.MeshStandardMaterial({color:0x2b2b30,roughness:.7});
  for(const[x,z]of[[-6.3,-6],[6.4,-2],[-6.4,3],[6.3,6],[-6.2,8.6]]){const g=new THREE.Group();g.position.set(x,-.3,z);
@@ -4074,6 +4088,26 @@ $('menu').onclick=e=>{if(e.target===$('menu')&&view==='intro')closeCard()};
 function pause(){if(state!=='play')return;state='pause';tilt=0;controls();
  card('','Paused','','Resume',()=>{sound();closeCard();state='play';controls()},'Quit to main menu');$('back').onclick=homeScreen;$('hero').style.display='none';
  soundRows()}
+// ---------- the corner squares show each paddle; tap one to change yours mid-game ----------
+let rivalWears;
+function swatch(skin,c){const q=document.createElement('canvas');q.width=q.height=96;const x=q.getContext('2d'),k=skin&&PADDLES[skin];
+ if(k&&k.paint)x.drawImage(skinCanvas(skin),96,0,64,64,0,0,96,96);else{x.fillStyle='#'+new THREE.Color(c).getHexString();x.fillRect(0,0,96,96);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,96,18)}
+ return q.toDataURL()}
+function hudPaddles(){$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival);
+ // face pictures may still be loading the first time
+ if(PADDLES[shop.eq.paddle]?.face||PADDLES[rivalWears]?.face)setTimeout(()=>{$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival)},500)}
+function changePaddle(id){shop.eq.paddle=id;saveShop();rivalWears=rivalSkin();
+ const wear=(m,c,skin)=>{if(!m)return;const old=m.material,k=skin&&PADDLES[skin];m.material=paddleMat(c,skin);m.userData.col=k&&k.paint?k.col:c;old.dispose()};
+ wear(me,0x1478ff,id);wear(foe,A.rival,rivalWears);mates.forEach((m,i)=>wear(m,i?A.rival:0x1478ff,i?rivalWears:id));hudPaddles()}
+function pickPaddle(){if(state!=='play')return;state='pause';tilt=0;controls();sfx('tap');
+ const o=document.createElement('div');o.id='pick';o.innerHTML='<div class="box"><h3>Your paddles</h3><div class="grid"></div><button class="done">Back to game</button></div>';
+ const close=()=>{o.remove();state='play';controls()},grid=o.querySelector('.grid');
+ for(const id of Object.keys(PADDLES).filter(id=>owns('paddle',id))){const b=document.createElement('button'),c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
+  if(PADDLES[id].paint)x.drawImage(skinCanvas(id),0,0);else{x.fillStyle='#1478ff';x.fillRect(0,0,256,64)}
+  b.className=shop.eq.paddle===id?'on':'';b.append(c);b.insertAdjacentHTML('beforeend','<span>'+PADDLES[id].n+'</span>');b.onclick=()=>{changePaddle(id);sfx('tap');close()};grid.append(b)}
+ if(grid.children.length<2)grid.insertAdjacentHTML('afterend','<p>Win coins to buy more in the Shop.</p>');
+ o.onclick=e=>{if(e.target===o)close()};o.querySelector('.done').onclick=close;document.body.append(o)}
+$('a1').onclick=$('a2').onclick=pickPaddle;
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 addEventListener('resize',resize);
 window.claude?.hot?.snapshot(()=>({done,muted,quiet,shop}));
