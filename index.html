@@ -3840,23 +3840,26 @@ function stepPirate(dt){
 // match clock: counts only while the ball is in play
 let clock=0,shown='';
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-function tick(dt){clock+=dt;const t=fmt(clock);if(t!==shown)$('clock').textContent=shown=t}
+function tick(dt){clock+=dt;const m=chaseMark(),t=fmt(m?Math.max(0,Math.ceil(m-clock)):clock);if(t!==shown){$('clock').textContent=shown=t;$('clock').style.color=m&&m-clock<=10?'#ff5a5a':''}}
 let best={};try{best=JSON.parse(localStorage.getItem('riftbest'))||{}}catch(e){}
 // 1000 a point, less 500 for each one against, plus a bonus for winning quickly
 const scoreOf=won=>{const them=boss()?mistakes:score[1];return Math.max(0,score[0]*1000-them*500+(won?Math.max(0,300-(clock|0))*10:0))};
 function record(n,won){const k=key(n),r=best[k]||{score:0,time:0},pts=scoreOf(won),high=pts>r.score,quick=won&&(!r.time||clock<r.time);
  if(high)r.score=pts;if(quick)r.time=clock;best[k]=r;try{localStorage.setItem('riftbest',JSON.stringify(best))}catch(e){}return{pts,high,quick,r}}
 const bestLine=r=>'<div class="rec"><span>High score<b>'+(r&&r.score?r.score:'–')+'</b></span><span>Quickest win<b>'+(r&&r.time?fmt(r.time):'–')+'</b></span></div>';
-// Score Chaser: the first win on a level sets the mark, every record after that pays a coin
-let chase=false,chased={};try{chased=JSON.parse(localStorage.getItem('riftchase'))||{}}catch(e){}
-function chaseResult(n,won){const k=key(n),old=chased[k]||0,pts=scoreOf(won),set=won&&!old,beat=won&&old>0&&pts>old;
- if(set||beat){chased[k]=pts;try{localStorage.setItem('riftchase',JSON.stringify(chased))}catch(e){}}if(beat)earn(1);return{old,pts,set,beat}}
-const chaseLine=n=>'<div class="rec"><span>Score to beat<b>'+(chased[key(n)]||'–')+'</b></span><span>Prize<b>'+(chased[key(n)]?'<i class="coin"></i>1':'–')+'</b></span></div>';
+// Score Chaser: your first win on a level sets the time; after that the clock runs down from it
+let chase=false,chased={};try{chased=JSON.parse(localStorage.getItem('riftchasetime'))||{}}catch(e){}
+const chaseMark=()=>chase?chased[key(level*3+vari)]||0:0;
+function chaseResult(n,won){const k=key(n),old=chased[k]||0,t=Math.max(1,Math.floor(clock)),set=won&&!old,beat=won&&old>0&&t<old;
+ if(set||beat){chased[k]=t;try{localStorage.setItem('riftchasetime',JSON.stringify(chased))}catch(e){}}if(beat)earn(1);return{old,t,set,beat}}
+const chaseLine=n=>'<div class="rec"><span>Time to beat<b>'+(chased[key(n)]?fmt(chased[key(n)]):'–')+'</b></span><span>Prize<b>'+(chased[key(n)]?'<i class="coin"></i>1':'–')+'</b></span></div>';
+// the clock at the start of a match: counting down when there is a time to beat
+function showClock(){const m=chaseMark();$('clock').textContent=shown=fmt(m?Math.ceil(m-clock):clock);$('clock').style.color=m&&m-clock<=10?'#ff5a5a':''}
 // on our own levels the ball keeps speeding up for as long as the rally lasts
 const ours=()=>A.theme==='crash'||A.theme==='cent'||A.theme==='vik'||A.theme==='train'||A.theme==='santa'||A.theme==='volc'||A.theme==='robo'||A.theme==='supe'||A.theme==='gig'||A.theme==='blaze'||A.theme==='neon'||A.theme==='aero'||A.theme==='wiz'||A.theme==='tree'||A.theme==='lab'||A.theme==='race'||A.theme==='dojo'||A.theme==='castle'||A.theme==='kitchen'||A.theme==='west'||A.theme==='outback'||A.theme==='circus'||A.theme==='jungle'||A.theme==='ice'||A.theme==='soccer'||A.theme==='farm'||A.theme==='space'||A.theme==='candy'||A.theme==='dino'||A.theme==='site'||A.theme==='haunt'||A.theme==='sea'||A.theme==='egypt'||A.theme==='pirate';
 function hurry(dt){if(!ours())return;const top=(A.speed+vari*.8)*2;
  for(const b of balls){if(b.carried||b.whirl||b.ufo||b.s>=top)continue;const k=Math.min(top,b.s*(1+.018*dt))/b.s;b.s*=k;b.vx*=k;b.vz*=k}}
-function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);hurry(dt);if(A.theme==='ice')wobble(dt);A.theme==='pirate'?stepPirate(dt):stepMatch(dt)}
+function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);if(chaseMark()&&clock>=chaseMark()){say('');sfx('lose');return end(false)}hurry(dt);if(A.theme==='ice')wobble(dt);A.theme==='pirate'?stepPirate(dt):stepMatch(dt)}
 const COUNT=105,LIVE=Math.ceil(COUNT/3),key=n=>(n/3|0)+'-'+n%3;
 const ORDER=[5,16,2,21,1,9,30,24,19,28,3,31,29,10,32,14,13,11,4,26,8,12,17,23,22,15,18,20,27,6,0,7,25,33,34],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
 const nextUp=()=>SEQ.find(n=>!beaten(n))??SEQ[0];
@@ -3928,7 +3931,7 @@ function paintHome(){const n=nextUp(),l=n/3|0;
  row('hadv','Adventure','Level '+num(n)+' · '+ARENAS[l].vars[n%3][0],()=>{leave();intro(n)});
  row('hlevels','Level Select',COUNT+' levels',leave);
  row('hrand','Random Play','Any level',randomPlay);
- row('hchase','Score Chaser','Beat your best, win coins',()=>{chase=true;leave()});
+ row('hchase','Score Chaser','Beat your best time, win coins',()=>{chase=true;leave()});
  row('tshop','Shop','Paddles and blind boxes',openShop);
 {let c=$('tchest');if(!c){c=document.createElement('button');c.id='tchest';$('home-screen').insertBefore(c,nav)}const r=chestReady();
   c.innerHTML='<img src="art/'+(r?'chest':'chestshut')+'.webp" alt="Daily chest"><span>'+(r?'Tap to open':'Back in '+untilMidnight())+'</span>';
@@ -4028,7 +4031,7 @@ function snow(){const m=$('fx');if(m.childElementCount)return;for(let i=0;i<26;i
 function randomPlay(){let n;do{n=SEQ[Math.random()*SEQ.length|0]}while(n===lastLucky);lastLucky=n;
  $('home-screen').style.display='none';$('map').style.display='none';lucky=true;intro(n)}
 function intro(n){sound();const l=n/3|0,v=n%3;pack(ARENAS[l].theme).catch(()=>{});view='intro';level=l;vari=v;
- card('',ARENAS[l].vars[v][0],chase?'Score Chaser · '+ARENAS[l].name+(chased[key(n)]?'':' · Win to set your mark'):lucky?'Random Play · '+ARENAS[l].name:'Level '+num(n)+' · '+ARENAS[l].name+(beaten(n)?' · Star earned':''),'Play',()=>play(l,v),lucky?'Main menu':'');
+ card('',ARENAS[l].vars[v][0],chase?'Score Chaser · '+ARENAS[l].name+(chased[key(n)]?'':' · Win to set your time'):lucky?'Random Play · '+ARENAS[l].name:'Level '+num(n)+' · '+ARENAS[l].name+(beaten(n)?' · Star earned':''),'Play',()=>play(l,v),lucky?'Main menu':'');
  $('back').onclick=lucky?homeScreen:showMap;
  const ul=document.createElement('ul');ul.className='rules';for(const t of ARENAS[l].vars[v][1].split('|')){const li=document.createElement('li');li.textContent=t;ul.append(li)}$('info').append(ul);$('info').insertAdjacentHTML('beforeend',chase?chaseLine(n):bestLine(best[key(n)]))}
 function end(won){
@@ -4037,9 +4040,9 @@ function end(won){
  const after=SEQ[SEQ.indexOf(n)+1];
  if(first){done[key(n)]=1;save();if(after!==undefined)fresh=after}
  const rec=record(n,won),result='<div class="rec"><span>'+(rec.high?'New high score':'Score')+'<b'+(rec.high?' class="new"':'')+'>'+rec.pts+'</b></span><span>'+(rec.quick?'New quickest win':'Time')+'<b'+(rec.quick?' class="new"':'')+'>'+fmt(clock)+'</b></span></div>';
-  if(chase){const c=chaseResult(n,won);won?(confetti(c.beat?160:60),sfx(c.beat?'star':'win')):sfx('lose');if(ac)hush=ac.currentTime+2.4;
-  card('',c.beat?'New record!':c.set?'Mark set!':won?'Not quite!':'So close!',c.beat?'You beat '+c.old+' and won a coin.':c.set?'Beat '+c.pts+' next time to win a coin.':c.old?'Beat '+c.old+' to win a coin.':'Win the match to set your mark.','Play again',()=>play(l,v),'Level map');
-  $('back').onclick=showMap;$('info').insertAdjacentHTML('beforeend','<div class="rec"><span>Score<b'+(c.beat?' class="new"':'')+'>'+c.pts+'</b></span><span>Time<b>'+fmt(clock)+'</b></span></div>');return}
+  if(chase){const out=chaseMark()&&clock>=chaseMark(),c=chaseResult(n,won);won?(confetti(c.beat?160:60),sfx(c.beat?'star':'win')):sfx('lose');if(ac)hush=ac.currentTime+2.4;
+  card('',c.beat?'New record!':c.set?'Time set!':out?'Game over':'So close!',c.beat?'You beat '+fmt(c.old)+' and won a coin.':c.set?'Win faster than '+fmt(c.t)+' to earn a coin.':out?'Time ran out. The record stays at '+fmt(c.old)+'.':c.old?'The record stays at '+fmt(c.old)+'.':'Win the match to set your time.',c.old&&!won?'Try again':'Play again',()=>play(l,v),'Level map');
+  $('back').onclick=showMap;if(won)$('info').insertAdjacentHTML('beforeend','<div class="rec"><span>Your time<b'+(c.beat?' class="new"':'')+'>'+fmt(c.t)+'</b></span></div>');return}
  if(lucky){won?(confetti(140),sfx('win')):sfx('lose');if(ac)hush=ac.currentTime+2.4;
   card('',won?'You win!':'So close!',ARENAS[l].vars[v][0]+' · '+ARENAS[l].name,'Next random level',randomPlay,'Main menu');$('back').onclick=homeScreen;$('info').insertAdjacentHTML('beforeend',result);return}
  if(!won){sfx('lose');if(ac)hush=ac.currentTime+2.2;card('','So close!','Have another go at level '+num(n)+'.','Try again',()=>play(l,v));$('info').insertAdjacentHTML('beforeend',result);return}
@@ -4050,7 +4053,7 @@ function end(won){
 }
 function play(l,i){sound();const theme=ARENAS[l].theme,mine=++wanted;
  if(!loaded[theme]){pack(theme).then(()=>{if(mine===wanted)play(l,i)},()=>{if(mine!==wanted)return;card('','Could not load','Check your connection and try again.','Try again',()=>play(l,i));$('hero').style.display='none'});return}
- level=l;vari=i;closeCard();$('map').style.display='none';state='play';view='game';$('back').onclick=showMap;build();
+ level=l;vari=i;closeCard();$('map').style.display='none';state='play';view='game';$('back').onclick=showMap;build();showClock();
  fly=flyLen();flyStep.last='';if(helper)helper.bear.visible=false;aim(0);say(winText(),9);}
 const winText=()=>boss()?HITS+' HITS TO WIN':bo7()?'FIRST TO '+toWin():(A.theme==='circus'?8:10)+' POINTS TO WIN';
 function follow(dt){if(state==='play'&&!fly&&!cine&&A.theme==='ice'){let x=0;for(const b of balls)x+=b.m.position.x;x=balls.length?x/balls.length:0;lean+=(x*.09-lean)*Math.min(1,dt*1.6);{const sw=0,dy=home.p.y,dz=home.p.z-home.z,far=liftDir<0?lift:0,k=1+lift*.1+far*.14;cam.position.set(home.p.x+lean+Math.sin(sw)*dz*k,dy*k,home.z+Math.cos(sw)*dz*k)}cam.lookAt(lean*.35,0,home.z-(liftDir<0?lift:0)*2.4)}}
