@@ -2356,9 +2356,6 @@ function supeScene(){
  const stone=mat(0x8d93a6,.15),red=mat(0xe0262f,.35),gold=mat(0xffc400,.4);
  for(const s of[-1,1]){box(.34,.5,L*2,stone,s*(W+.17),-.03,0,table);for(let i=-4;i<=4;i++){box(.42,.62,.42,i%2?red:gold,s*(W+.2),.02,i*L/4.3,table)}
   for(const z of[-4,4]){const m=pic(IMG.scraper,1.15,.04);m.position.set(s*(W+.75),-.5,z);world.add(m)}}
- const t=pic(IMG.scraper,2.6,.05);t.position.set(-3,-1,-L-2.6);world.add(t);
- const d=pic(IMG.pup,1.3,.05);d.position.set(.7,-.6,-L-1.2);world.add(d);
- const g=pic(IMG.girl,1.55,.03);g.position.set(3.1,-.6,-L-1);world.add(g);supe.man=g;supe.pal=d;
 }
 function supeSetup(){
  supe={T:0,t:2,domes:[],rings:[],ray:null,man:supe&&supe.man,pal:supe&&supe.pal};
