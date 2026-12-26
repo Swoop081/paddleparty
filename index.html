@@ -493,6 +493,38 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #dots{background:linear-gradient(#2a2491,#190f5a)}#dots i.on{background:#ffe259}
 /* in play */
 #clock{border:2px solid #ffd83a;border-radius:10px;background:linear-gradient(#3a2a86,#190f4a);box-shadow:0 4px 0 #0006,inset 0 0 10px #ffd83a55}
+
+/* home menu in the logo's metals: navy plates, silver and gold bevels, leaning like the lettering */
+#home-screen #hmenu button{transform:skewX(-8deg);animation:none;overflow:hidden;border-radius:5px;border:3px solid;border-color:#fff #a9b4c2 #77839a #dfe5ec;background:linear-gradient(#34507a,#1d3254 48%,#14233e);box-shadow:0 0 0 3px #0f1c33,0 7px 0 3px #0f1c33,0 12px 20px #0008;text-shadow:none}
+#home-screen #hmenu{padding:0 8px;gap:14px}
+#home-screen #hmenu button:active{transform:skewX(-8deg) translateY(4px)}
+#home-screen #hmenu button>*{transform:skewX(3deg)}
+#home-screen #hmenu button b{background:linear-gradient(#fff 20%,#e8edf3 45%,#aab4c2 55%,#e9eef4 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #0a1428);padding:0 8px}
+#home-screen #hmenu button small{color:#c3d0e2;text-shadow:none;opacity:1}
+#home-screen #hmenu #hadv{border-color:#fff2bd #dca93c #96691a #f7d676}
+#home-screen #hmenu #hadv b{background-image:linear-gradient(#fff6c4 15%,#f6cf62 45%,#c4901f 56%,#f8d977 92%)}
+#home-screen #hmenu #hadv small{color:#ffe9a6}
+#home-screen #hstat span{border:2px solid;border-color:#fff #a9b4c2 #77839a #dfe5ec;border-radius:5px;background:linear-gradient(#34507a,#14233e);box-shadow:0 0 0 2px #0f1c33,0 5px 0 2px #0f1c33;transform:skewX(-8deg)}
+#home-screen #tchest{animation:none;transform:none;border:0;background:radial-gradient(closest-side,#ffe27acc,#ffc93a55 55%,transparent);box-shadow:none;padding:0;width:200px;display:flex;flex-direction:column;align-items:center;flex:0 1 auto;min-height:0;margin:auto 0 0;color:#ffe9a6;font:italic 900 17px var(--face);text-transform:uppercase;text-shadow:0 2px 0 #0f1c33,0 0 6px #0f1c33,0 0 12px #0f1c33}
+#home-screen #tchest img{width:150px;min-height:0;flex:0 1 auto;object-fit:contain}
+#home-screen #tchest.ready img{animation:glowup .9s ease-in-out infinite alternate}
+#home-screen #tchest:not(.ready){background:none;color:#d5dded}
+#home-screen #tchest:not(.ready) img{width:120px;filter:saturate(.5) brightness(.8)}
+#home-screen #tchest::after{content:none}
+#home-screen #hmenu{margin-top:8px}
+@keyframes glowup{from{filter:drop-shadow(0 0 5px #ffd23f)}to{filter:drop-shadow(0 0 20px #ffe98a)}}
+#title-screen #press{-webkit-text-stroke:0;background:linear-gradient(#fff6c4 15%,#f6cf62 45%,#c4901f 56%,#f8d977 92%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #0f1c33) drop-shadow(0 0 10px #0f1c33);padding:0 8px}
+#menu #hero.loot{border:0;box-shadow:none;background:none;aspect-ratio:49/36;object-fit:contain}
+
+/* pop-ups wear the same navy and metal */
+#menu{background:radial-gradient(circle,#24406be8,#101d38f2 70%,#0a1224f8)}
+#menu .card{background:linear-gradient(#2c4770,#182b4a 45%,#111f39);border:3px solid;border-color:#fff #a9b4c2 #77839a #dfe5ec;border-radius:8px;box-shadow:0 0 0 3px #0f1c33,0 9px 0 3px #0f1c33,0 18px 40px #000a}
+#menu .ribbon{background:none;box-shadow:none;clip-path:none;border:0}
+#menu .ribbon::before,#menu .ribbon::after{content:none}
+#menu .ribbon h1{background:linear-gradient(#fff6c4 15%,#f6cf62 45%,#c4901f 56%,#f8d977 92%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;-webkit-text-stroke:0;filter:drop-shadow(0 3px 0 #0a1428);padding:0 8px}
+#menu #go,#menu #back,#menu .opt{-webkit-text-stroke:0;transform:skewX(-8deg);animation:none;border-radius:5px;border:3px solid;border-color:#fff #a9b4c2 #77839a #dfe5ec;background:linear-gradient(#34507a,#14233e);color:#eef2f7;text-shadow:0 2px 0 #0a1428;box-shadow:0 0 0 2px #0f1c33,0 5px 0 2px #0f1c33}
+#menu #go{border-color:#fff6c8 #dca93c #96691a #f7d676;background:linear-gradient(#ffe89a,#f2c14a 48%,#c99425);color:#14233e;text-shadow:0 1px 0 #fff6c4}
+#menu #info:has(.opt){align-self:stretch;width:100%;max-width:none;box-sizing:border-box}#menu .opt{width:100%;box-sizing:border-box}
 </style><div id="mp"><b><i>MATCH POINT</i></b></div><div id="hud"><div id="clock">0:00</div><button class="icon" id="pause" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.5.6 2.3-1.6 2.4 2.4-1.6 2.3.6 1.5 2.6.5v3.4l-2.6.5-.6 1.5 1.6 2.3-2.4 2.4-2.3-1.6-1.5.6-.5 2.6h-3.4l-.5-2.6-1.5-.6-2.3 1.6-2.4-2.4 1.6-2.3-.6-1.5-2.7-.5v-3.4l2.7-.5.6-1.5-1.6-2.3 2.4-2.4 2.3 1.6 1.5-.6zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 000-6.8z"/></svg></button><div id="mid"><div id="name"></div><div id="goal"></div></div><div id="row"><div class="side" id="you"><img id="a1" alt=""><div><span>PLAYER 1</span><b id="s1">0</b><div class="pips" id="p1"></div></div></div><div class="side" id="them"><img id="a2" alt=""><div><span id="l2">PLAYER 2</span><b id="s2">0</b><div class="pips" id="p2"></div></div></div></div></div>
 <div id="aura"></div><canvas id="storm"></canvas><div id="gsnow"></div><div id="windbar"></div><div id="verdict"></div><div id="msg"></div>
 <button class="ctl" id="power"></button><button class="ctl" id="tl">◀ Tilt</button><button class="ctl" id="tr">Tilt ▶</button>
@@ -3654,7 +3686,7 @@ const starImg='<img class="star" alt="star" src="'+PIC.star+'">';
 function confetti(n,x){for(let i=0;i<n;i++){const c=document.createElement('i');c.className='confetti';
  c.style.cssText='left:'+(x===undefined?rnd(100):x+rnd(20)-10)+'vw;background:'+['#ffd60a','#ff4d6d','#4cc9f0','#80ed99','#b14dff'][i%5]+';--x:'+(rnd(160)-80)+'px;animation-duration:'+(1.6+rnd(1.8))+'s;animation-delay:'+rnd(.6)+'s';
  document.body.append(c);setTimeout(()=>c.remove(),4200)}}
-function card(big,title,text,go,onGo,back){
+function card(big,title,text,go,onGo,back){$('hero').className='';
  $('big').innerHTML=big==='★'?starImg:'';
  const art=PIC['card'+(level*3+vari)];$('hero').style.display=big==='★'||!art?'none':'block';if(art)$('hero').src=art;$('big').style.display=big?'':'none';$('title').textContent=title;$('info').textContent=text;
  $('back').style.display='';$('go').textContent=go;$('go').onclick=onGo;$('back').textContent=back||'Level map';
@@ -3712,8 +3744,9 @@ function paintHome(){const n=nextUp(),l=n/3|0;
  row('hlevels','Level Select',COUNT+' levels',leave);
  row('hrand','Random Play','Any level',randomPlay);
  row('tshop','Shop','Paddles and blind boxes',openShop);
- row('tchest','Daily Chest',chestReady()?'Ready to open':'Back in '+untilMidnight(),openChest);
- $('tchest').classList.toggle('ready',chestReady());
+{let c=$('tchest');if(!c){c=document.createElement('button');c.id='tchest';$('home-screen').insertBefore(c,nav)}const r=chestReady();
+  c.innerHTML='<img src="art/'+(r?'chest':'chestshut')+'.webp" alt="Daily chest"><span>'+(r?'Tap to open':'Back in '+untilMidnight())+'</span>';
+  c.classList.toggle('ready',r);c.onclick=()=>{sfx('tap');openChest()};if(r)new Image().src='art/chestopen.webp'}
  row('hset','Settings','Music and sound',()=>{sound();card('','Settings','','Done',closeCard);$('hero').style.display='none';$('back').style.display='none';soundRows()})}
 function soundRows(){for(const[label,get,flip]of[['Music',()=>!quiet,()=>quiet=!quiet],['Sound effects',()=>!muted,()=>muted=!muted]]){
   const o=document.createElement('button');o.className='opt';const paint=()=>{o.innerHTML=label+'<b>'+(get()?'On':'Off')+'</b>';o.classList.toggle('off',!get())};
@@ -4065,7 +4098,8 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
 const chestReady=()=>shop.chest!==day();
 function openChest(){if(!chestReady()){card('','Daily chest','Already opened today. The next one is ready in '+untilMidnight()+'.','OK',closeCard);$('hero').style.display='none';$('back').style.display='none';return}
  shop.streak=shop.chest===day(-1)?Math.min(7,shop.streak+1):1;shop.chest=day();const n=1;earn(n);sound();confetti(120);sfx('star');
- card('','Daily chest',(shop.streak>1?shop.streak+' days in a row! ':'')+'Come back tomorrow for another.','Collect',closeCard);$('hero').style.display='none';$('back').style.display='none';
+ card('','Daily chest',(shop.streak>1?shop.streak+' days in a row! ':'')+'Come back tomorrow for another.','Collect',closeCard);$('back').style.display='none';
+ const h=$('hero');h.className='loot';h.style.display='block';h.src='art/chestopen.webp#'+Date.now();setTimeout(()=>sfx('coin'),700);
  $('info').insertAdjacentHTML('beforeend','<div class="pay"><i class="coin"></i>+'+n+' coin</div>');shopButtons()}
 const shopButtons=()=>{if($('home-screen').style.display!=='none')paintHome()};
 function trailColour(){const c=TRAILS[shop.eq.trail]?.c;return c?parseInt(c[(performance.now()/70|0)%c.length].slice(1),16):null}
