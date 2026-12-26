@@ -3712,7 +3712,7 @@ function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);hurry(dt);if(A.t
 const COUNT=99,LIVE=Math.ceil(COUNT/3),key=n=>(n/3|0)+'-'+n%3;
 const ORDER=[5,16,2,21,1,9,30,24,19,28,3,31,29,10,32,14,13,11,4,26,8,12,17,23,22,15,18,20,27,6,0,7,25],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
 const nextUp=()=>SEQ.find(n=>!beaten(n))??SEQ[0];
-const TESTING=true; // every level open while testing; set false to lock them in order
+const TESTING=false; // true opens every level for testing
 const beaten=n=>!!done[key(n)],unlocked=n=>TESTING||SEQ.indexOf(n)<1||beaten(n)||beaten(SEQ[SEQ.indexOf(n)-1]);
 const stars=()=>[...Array(COUNT).keys()].filter(beaten).length;
 const save=()=>{try{localStorage.setItem('rift',JSON.stringify(done))}catch(e){}};
