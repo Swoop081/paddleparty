@@ -1521,7 +1521,7 @@ function trunk(len,r,x,y,z,p){const o=cyl(r,len,0x8a5a2b,x,y,z,p);o.rotation.z=M
 function forest(){
  for(const s of[-1,1]){box(.9,.7,L*2+1.2,mat(0x6b4a26,.1),s*(W+.55),-.15,0,table);
   for(let z=-L;z<=L;z+=2.3)trunk(2,.34,0,0,0,table).rotation.set(Math.PI/2,0,0),table.children[table.children.length-1].position.set(s*(W+.45),.2,z);
-  for(let i=0;i<15;i++){const x=s*(W+2+rnd(3.2)),z=-L-3+i*1.55+rnd(1),h=1.6+rnd(1.6);cyl(.18,.7,0x6b4a26,x,-.9,z,world);for(let k=0;k<3;k++)cone(.95-k*.22,h*.5,[0x2f7a1f,0x3f8f28,0x1e5c16][(i+k)%3],x,-.35+k*h*.26,z,world,8)}}
+  for(let i=3;i<15;i++){const x=s*(W+2+rnd(3.2)),z=-L-3+i*1.55+rnd(1),h=1.6+rnd(1.6);cyl(.18,.7,0x6b4a26,x,-.9,z,world);for(let k=0;k<3;k++)cone(.95-k*.22,h*.5,[0x2f7a1f,0x3f8f28,0x1e5c16][(i+k)%3],x,-.35+k*h*.26,z,world,8)}}
 }
 function pic(img,w,cy=.1){const t=new THREE.Texture(img);t.needsUpdate=true;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,alphaTest:.3,transparent:true,fog:false}));o.scale.set(w,w*img.height/img.width,1);o.center.set(.5,cy);return o}
 function dam(x,z){const g=new THREE.Group();g.position.set(x,-.2,z);table.add(g);g.add(pic(IMG.dam,2.3,.2));return g}
@@ -2629,9 +2629,7 @@ let circ=null;
 const PADS=[[-2.5,-1.6],[2.5,1.6]],BCOL=[0xff3b4e,0x2f9bff,0xffd60a,0x34c759];
 function tent(){
  for(const s of[-1,1]){box(.34,.7,L*2,mat(0xc22a48,.3),s*(W+.17),0,0,table);for(let z=-L+1;z<L;z+=2)box(.4,.74,1,mat(0xfff4dc,.3),s*(W+.17),0,z,table);
-  for(let z=-12;z<=12;z+=6){cyl(.14,4.5,0xffd60a,s*(W+2.2),.6,z,world);cone(1.1,1.4,z%12?0xc22a48:0xfff4dc,s*(W+2.2),3.3,z,world,8)}}
- const o=actor('juggler',3.4,world);o.position.set(0,-.35,-L-.75);o.children[1].visible=false;
- box(W*2+.9,.62,.3,mat(0xc22a48,.3),0,-.1,-L-.35,world);for(let x=-4.5;x<=4.5;x+=1.5)box(.75,.64,.32,mat(0xfff4dc,.3),x,-.1,-L-.35,world)
+  for(let z=0;z<=12;z+=6){cyl(.14,4.5,0xffd60a,s*(W+2.2),.6,z,world);cone(1.1,1.4,z%12?0xc22a48:0xfff4dc,s*(W+2.2),3.3,z,world,8)}}
 }
 function circusIcon(){const a=ART.juggler;if(!a.img)return PIC.clown;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#ffd978';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.clip();const side=a.h*.66;x.drawImage(a.img,a.w/2-side/2,0,side,side,0,0,256,256);return c.toDataURL()}
 function topSetup(){
