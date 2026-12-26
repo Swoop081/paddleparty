@@ -5580,12 +5580,14 @@ function openShop(){sound();const el=$('shop'),fresh=el.style.display!=='flex';i
   const fan=(ids,big)=>ids.slice(0,3).map((id,i)=>{const c=preview('paddle',id);c.style.cssText=big?`width:124px;left:${28+i*28}%;top:${[12,0,16][i]}px;transform:rotate(${(i-1)*8}deg)`:`width:88px;right:${[-4,36,62][i]}px;top:${[2,14,-6][i]}px;transform:rotate(${(i-1)*9}deg)`;return c});
   if(xmasOn())tile('Christmas',left>1?left+' days left':'Last day','big','#ff4d5e','#8e0a24',fan(xmas,true));
   for(const group of['Sport','Characters & colours','Patterns','Lights & shine']){tiles.insertAdjacentHTML('beforeend','<h4>'+group+'</h4>');
-   const list=SHELVES.map((x,i)=>[x,i]).filter(([x])=>x[3]===group);
+   const list=SHELVES.map((x,i)=>[x,i]).filter(([x])=>x[3]===group&&x[0]!=='Sports Gear');
    list.forEach(([[name,,,,a,b],i],k)=>{const ids=shelf(i),own=ids.length?ids:all.filter(id=>SHELVES[i][2](PADDLES[id],id));
     tile(name,ids.length?'':'All yours!',list.length%2&&k===list.length-1?'wide':'',a,b,fan(own,list.length%2&&k===list.length-1))})}
   tiles.insertAdjacentHTML('beforeend','<h4>Surprises</h4>');
   tile('Blind Boxes','A surprise paddle','big','#4a7bff','#24207a',['mystery','gold'].map((k,i)=>{const c=boxArt(BOXES[k]);c.style.cssText=`width:140px;right:${[112,4][i]}px;top:2px`;return c}),'boxes');
-  tile('My Stuff',all.filter(id=>owns('paddle',id)).length+' of '+all.length,'slim','#6b73b8','#363d7a',[],'mine')}
+  tile('My Stuff',all.filter(id=>owns('paddle',id)).length+' of '+all.length,'slim','#6b73b8','#363d7a',[],'mine');
+  const i=SHELVES.findIndex(x=>x[0]==='Sports Gear'),[name,,,,a,b]=SHELVES[i],ids=shelf(i);
+  tile(name,ids.length?'':'All yours!','wide',a,b,fan(ids.length?ids:all.filter(id=>SHELVES[i][2](PADDLES[id],id)),true))}
  else if(shopTab==='boxes'){note("A surprise from all "+all.length+" paddles, on the shelf or not. Never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
  else if(shopTab==='mine'){note('Tap Equip to use one.');const mine=['classic',...all].filter(id=>owns('paddle',id)),used=new Set();
   for(const[name,f]of[['Christmas',it=>it.xmas],...SHELVES.map(x=>[x[0],x[2]]),['Classic',()=>true]]){const ids=mine.filter(id=>!used.has(id)&&f(PADDLES[id],id));ids.forEach(id=>used.add(id));section(name,ids)}}
