@@ -1576,10 +1576,8 @@ function jamBall(b,h){
 // ---------- Sunny Shores: our own three ----------
 let dune=null;
 function duneScene(){
- const c=actor('crab',2.7,world);c.position.set(0,-.3,-L-.9);c.children[1].visible=false;
- flat(W*2+16,7,canvasTex('surf',256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a63b8');g.addColorStop(.75,'#2fd0d0');g.addColorStop(1,'#ffffff');x.fillStyle=g;x.fillRect(0,0,w,h)}),-.6,world).position.z=-L-5;
  for(const s of[-1,1]){box(.3,.45,L*2,mat(0xfff1cf,.3),s*(W+.15),-.05,0,table);
-  for(let i=0,z=-9;z<=9;z+=4.5,i++){const x=s*(W+1.55+(i%2)*.35),u=(i+(s>0?1:0))%2,m=u?pic(IMG.umbrella,2.2,.04):pic(IMG.palm,2.9,.03);
+  for(let i=0,z=-4.5;z<=9;z+=4.5,i++){const x=s*(W+1.55+(i%2)*.35),u=(i+(s>0?1:0))%2,m=u?pic(IMG.umbrella,2.2,.04):pic(IMG.palm,2.9,.03);
    m.position.set(x,-.75,z);world.add(m)}}
 }
 function crabIcon(){const a=ART.crab;if(!a.img)return beachIcon();const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#8fe0f0';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.clip();const side=a.h*.82;x.drawImage(a.img,a.w/2-side/2,0,side,side,0,0,256,256);return c.toDataURL()}
@@ -1616,9 +1614,7 @@ let out=null;
 function rooIcon(){const a=ART.roo;if(!a.img)return PIC.peng;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#ffd08a';x.beginPath();x.arc(128,128,126,0,7);x.fill();x.clip();const side=a.h*.58;x.drawImage(a.img,a.w/2-side/2,0,side,side,0,0,256,256);return c.toDataURL()}
 function outScene(){
  for(const s of[-1,1]){box(.34,.5,L*2,mat(0x8a4a24,.3),s*(W+.17),-.03,0,table);
-  for(let i=0,z=-9;z<=9;z+=4.5,i++){const u=(i+(s>0?1:0))%2,m=u?pic(IMG.rocks,2.3,.08):pic(IMG.gum,3.3,.03);m.position.set(s*(W+1.75+(i%2)*.3),-.85,z);world.add(m)}}
- const r=pic(IMG.rocks,3.2,.08);r.position.set(-3.4,-.8,-L-1.2);world.add(r);const t=pic(IMG.gum,3.4,.03);t.position.set(3.6,-.8,-L-1.4);world.add(t);
- if(vari){const c=actor('roo',3.2,world);c.position.set(1.5,-.5,-L-.8);c.children[1].visible=false}
+  for(let i=0,z=-4.5;z<=9;z+=4.5,i++){const u=(i+(s>0?1:0))%2,m=u?pic(IMG.rocks,2.3,.08):pic(IMG.gum,3.3,.03);m.position.set(s*(W+1.75+(i%2)*.3),-.85,z);world.add(m)}}
 }
 function outSetup(){
  out={t:3,roos:[],boom:null,off:0,emus:[],dir:Math.random()<.5?1:-1};
@@ -1934,7 +1930,7 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
 // where the face sits a little off centre, slide the picture so the gear button misses the eyes
-const BD_X={jungle:.522,race:.515,gig:.46,aero:.44};
+const BD_X={jungle:.522,race:.515,gig:.46,aero:.44,outback:.507,beach:.517};
 function bigScene(){backdrop=null;const im=IMG['bd_'+A.theme];if(!im)return;
  backdrop=pic(im,10,0);backdrop.center.x=BD_X[A.theme]||.5;backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
 function treeScene(){
