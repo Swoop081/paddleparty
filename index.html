@@ -2551,7 +2551,7 @@ function kitStep(dt){
   if(state==='play'&&balls.length&&O.slices.length+O.flying.length<2&&(O.t-=dt)<=0){O.t=2+rnd(2);const t=O.toasters[rnd(4)|0];t.hop=1;
    const x=(Math.random()-.5)*4.5,z=t.z*.55+(Math.random()-.5)*1.6,m=pic(IMG.toast,1.3,.5);table.add(m);O.flying.push({m,x0:t.s*(W+.85),z0:t.z,x,z,a:0});sfx('serve')}
   for(const f of[...O.flying]){f.a=Math.min(1,f.a+dt/.8);const a=f.a;f.m.position.set(f.x0+(f.x-f.x0)*a,1+Math.sin(a*Math.PI)*3.5,f.z0+(f.z-f.z0)*a);f.m.material.rotation=a*6.28;
-   if(a>=1&&!balls.some(b=>Math.abs(b.m.position.x-f.x)<1.4&&Math.abs(b.m.position.z-f.z)<.8)){gone(f.m);const m=pic(IMG.toast,2.2,.03);m.position.set(f.x,0,f.z);table.add(m);O.slices.push({m,x:f.x,z:f.z,life:5});O.flying.splice(O.flying.indexOf(f),1);burst(new THREE.Vector3(f.x,.5,f.z),0xd9a066);sfx('wall')}}
+   if(a>=1&&!balls.some(b=>Math.abs(b.m.position.x-f.x)<1.5&&Math.abs(b.m.position.z-f.z)<1.6)){gone(f.m);const m=toastSlab();m.position.set(f.x,0,f.z);table.add(m);O.slices.push({m,x:f.x,z:f.z,life:5});O.flying.splice(O.flying.indexOf(f),1);burst(new THREE.Vector3(f.x,.5,f.z),0xd9a066);sfx('wall')}}
   for(const s of[...O.slices]){s.life-=dt;s.m.visible=s.life>1||Math.sin(s.life*30)>0;if(s.life<=0){gone(s.m);O.slices.splice(O.slices.indexOf(s),1)}}}
  if(vari===2){
   for(const k of O.kernels){k.t-=dt;k.m.position.x=k.x+(k.t<.8?Math.sin(O.T*60)*.1:0);
@@ -2565,8 +2565,14 @@ function kitBall(b){
  const O=kit,q=b.m.position;
  for(const p of O.butter){if(b.boost||p.m.scale.x<.8||Math.hypot(q.x-p.x,q.z-p.z)>1)continue;
   b.boost=1.45;b.slick=1.1;b.s*=b.boost;aimBall(b,b.vx*b.boost+(Math.random()-.5)*3,Math.sign(b.vz)||1);say('SLIPPERY!',.6);sfx('serve');burst(q.clone(),0xffe066)}
- for(const s of O.slices){const dx=q.x-s.x,dz=q.z-s.z;if(Math.abs(dx)<1.3&&Math.abs(dz)<.36&&dz*b.vz<0){q.z=s.z+Math.sign(dz||-b.vz)*.36;b.vz*=-1;sfx('wall')}}
+ // the whole slice is solid: bounce off whichever face the ball came in through
+ for(const s of O.slices){const dx=q.x-s.x,dz=q.z-s.z,px=1.2-Math.abs(dx),pz=1.25-Math.abs(dz);if(px<=0||pz<=0)continue;
+  if(pz<=px){const side=Math.sign(dz)||-Math.sign(b.vz);q.z=s.z+side*1.25;if(b.vz*side<0){b.vz*=-1;sfx('wall')}}
+  else{const side=Math.sign(dx)||1;q.x=s.x+side*1.2;if(b.vx*side<0){b.vx*=-1;sfx('wall')}}}
 }
+function toastSlab(){const g=new THREE.Group(),t=new THREE.Texture(IMG.toast);t.needsUpdate=true;
+ for(const[y,c]of[[.08,0x9a6a35],[.16,0xb98448],[.24,0xffffff]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2.1),new THREE.MeshBasicMaterial({map:t,color:c,alphaTest:.4,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=y-.12;g.add(m)}
+ return g}
 
 // ---------- Big Top: our own three ----------
 let circ=null;
