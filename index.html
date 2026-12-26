@@ -1171,9 +1171,7 @@ addEventListener('pointerdown',e=>{sound();if(e.target.closest&&e.target.closest
 addEventListener('touchend',sound,true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 function burst(p,c){for(let i=0;i<12;i++){const m=box(.14,.14,.14,mat(c,.8),p.x,p.y,p.z,table);sparks.push({m,t:.5,v:new THREE.Vector3(Math.random()*6-3,Math.random()*5,Math.random()*6-3)})}}
-let msgT=0;const say=(t,s=1.2)=>{cueSound(t);
- // no call-outs once play starts, only the intro and GO; the rest is told by what you see and hear
- if(!(fly>0)&&t!=='GO!')return;const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
+let msgT=0;const say=(t,s=1.2)=>{cueSound(t);const m=$('msg');m.className='';m.offsetWidth;m.className=t.length>24?'tip':'shout';m.textContent=t;msgT=s};
 const trails=[],tGeo=new THREE.SphereGeometry(.26,10,8);
 const flakes=[];
 function storm(dt){const c=$('storm'),on=false,w=innerWidth,h=innerHeight;
@@ -2522,8 +2520,8 @@ function coinStep(dt){const c=coin,m=c.m;c.T+=dt;c.cool-=dt;c.z+=c.go*2.4*dt;
  if(state!=='play')return;
  // hit by a ball heading away from you: it comes your way. The other player can knock it back
  if(c.cool<=0)for(const b of balls){const q=b.m.position;if(b.ufo||!b.vz||Math.hypot(q.x-c.x,q.z-c.z)>1)continue;c.go=b.vz<0?1:-1;c.cool=.8;burst(m.position.clone(),0xffd60a);sfx('claim');break}
- if(c.z>PZ-.6){shop.got[coinKey()]=1;earn(1);burst(m.position.clone(),0xffd60a);burst(m.position.clone(),0xffffff);say('COIN IS YOURS!',1.2);sfx('coin');gone(m);coin=null}
- else if(c.z<-PZ+.6){c.go=0;c.z=0;say('THEY BLOCKED IT',.8);sfx('lost')}}
+ if(c.z>PZ-.6){shop.got[coinKey()]=1;earn(1);burst(m.position.clone(),0xffd60a);burst(m.position.clone(),0xffffff);sfx('coin');gone(m);coin=null}
+ else if(c.z<-PZ+.6){c.go=0;c.z=0;sfx('lost')}}
 
 // ---------- Kitchen Chaos: our own three ----------
 let kit=null;
