@@ -1936,8 +1936,10 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  // tall enough to reach the top of the screen, and always wider than it
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
+// where the face sits a little off centre, slide the picture so the gear button misses the eyes
+const BD_X={jungle:.522};
 function bigScene(){backdrop=null;const im=IMG['bd_'+A.theme];if(!im)return;
- backdrop=pic(im,10,0);backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
+ backdrop=pic(im,10,0);backdrop.center.x=BD_X[A.theme]||.5;backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
 function treeScene(){
  const wood=mat(0x6b4321,.25),rope=mat(0xc9a064,.3);
  for(const s of[-1,1]){box(.16,.16,L*2,rope,s*(W+.22),.42,0,table);for(let i=-4;i<=4;i++)box(.3,.8,.3,wood,s*(W+.22),0,i*L/4.3,table);
