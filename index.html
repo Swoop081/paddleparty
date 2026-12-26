@@ -1922,7 +1922,7 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
 // where the face sits a little off centre, slide the picture so the gear button misses the eyes
-const BD_X={jungle:.522,race:.515,gig:.46,aero:.44,outback:.507,beach:.517,sea:.533,pirate:.43,volc:.44,dino:.39,egypt:.49,vik:.44,wiz:.447,west:.51,dojo:.505,lab:.505,robo:.507};
+const BD_X={jungle:.522,race:.515,gig:.46,aero:.44,outback:.507,beach:.517,sea:.533,pirate:.43,volc:.44,dino:.39,egypt:.49,vik:.44,wiz:.447,west:.51,dojo:.505,lab:.505,robo:.507,space:.5,ice:.535,candy:.5,santa:.43};
 // the Kraken is its own giant scene, so that level goes without a picture
 const bdImg=()=>boss()?null:IMG['bd_'+A.theme];
 function bigScene(){backdrop=null;const im=bdImg();if(!im)return;
@@ -2173,9 +2173,7 @@ function xmasIcon(){const a=IMG.santa;if(!a)return PIC.peng;const c=document.cre
 function xmasScene(){
  const wood=mat(0x8a3b2a,.2),snow=mat(0xffffff,.45);
  for(const s of[-1,1]){box(.34,.5,L*2,wood,s*(W+.17),-.03,0,table);for(let i=-4;i<=4;i++){box(.46,.9,.46,wood,s*(W+.2),.05,i*L/4.3,table);box(.54,.2,.54,snow,s*(W+.2),.58,i*L/4.3,table)}
-  for(const z of[-5,2]){const m=pic(IMG.candylamp,.95,.02);m.position.set(s*(W+.6),-.4,z);world.add(m)}}
- const h=pic(IMG.cabin,4.8,.1);h.position.set(-2.6,-1,-L-2);world.add(h);
- const v=pic(IMG.santa,2.4,.03);v.position.set(3,-.6,-L-1);world.add(v);xmas.man=v;
+  for(const z of[-3,4]){const m=pic(IMG.candylamp,.95,.02);m.position.set(s*(W+.6),-.4,z);world.add(m)}}
 }
 function xmasRing(x,z,r,col){const m=new THREE.Mesh(new THREE.RingGeometry(r*.8,r,30),new THREE.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,-.17,z);table.add(m);return m}
 function xmasDrop(o){gone(o);if(o.geometry){o.geometry.dispose();o.material.dispose()}}
@@ -3269,8 +3267,7 @@ function ufoStep(u,dt){const m=u.m,D=m.userData;u.t-=dt;ufoDraw(m);
 function spaceScene(){
  const rail=new THREE.MeshBasicMaterial({color:0x6fe7ff});
  for(const s of[-1,1]){box(.16,.16,L*2,rail,s*(W+.2),.05,0,table);for(let i=-4;i<=4;i++)box(.34,.6,.34,mat(0x55628f,.2),s*(W+.2),-.2,i*L/4.2,table)}
- const p=cutSprite('splanet',4.6);p.position.set(-3.9,.3,-L-3.2);world.add(p);
- for(const[x,y,z,r]of[[8,-.5,-7,1],[-9,-.8,3,.8],[8.6,-.9,6,.6],[7,.5,-L-6,1.5],[-8,-.7,-4,.5]]){const k=cutSprite('srock',r*2.5);k.position.set(x,y,z);k.material.rotation=rnd(6.28);world.add(k)}}
+ for(const[x,y,z,r]of[[-9,-.8,3,.8],[8.6,-.9,6,.6],[-8,-.7,-4,.5]]){const k=cutSprite('srock',r*2.5);k.position.set(x,y,z);k.material.rotation=rnd(6.28);world.add(k)}}
 function spaceIcon(){const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(IMG.splanet,4,4,88,88);return c.toDataURL()}
 // ---------- Under the Sea: jellyfish that zap, a whirlpool that spins, a clam that swallows ----------
 let reef=null;
@@ -3540,7 +3537,7 @@ function caneBall(b,C,h){const q=b.m.position,c=Math.cos(C.a),s=Math.sin(C.a),R=
 function candyScene(){
  const rail=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35}),red=new THREE.MeshStandardMaterial({color:0xe23b52,roughness:.35});
  for(const s of[-1,1])for(let i=0;i<18;i++)box(.34,.34,1.02,i%2?rail:red,s*(W+.18),-.02,-L+.5+i,table);
- for(const[x,z,w,pink]of[[-7.6,-8,3.2,1],[7.4,-4,2.6,0],[-7.3,1,2.4,0],[7.6,5,3,1],[-7,8,2,1],[3.6,-L-5.5,3.6,0],[-3.8,-L-6,4.4,1]]){
+ for(const[x,z,w,pink]of[[-7.6,-8,3.2,1],[7.4,-4,2.6,0],[-7.3,1,2.4,0],[7.6,5,3,1],[-7,8,2,1]]){if(z<-4)continue;
   cyl(.11,2.2,0xfff6ea,x,-.3,z,world);const sp=cutSprite(pink?'lolbig':'loltiny',w);sp.position.set(x,.9+w*.3,z);world.add(sp)}
 }
 // ---------- Pirate Cove ----------
