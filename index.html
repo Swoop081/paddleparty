@@ -3029,6 +3029,61 @@ Object.assign(PADDLES,{
  present:xm('Wrapped Present',0x22b05a,(x,w,h)=>{x.fillStyle='#1f9e50';x.fillRect(0,0,w,h);for(let j=0;j<3;j++)for(let i=0;i<11;i++)blob(x,i*26+(j%2)*13,14+j*22,4,'#c8ffd8');x.fillStyle='#ffd23f';x.fillRect(0,30,w,12);x.fillRect(116,0,24,h);for(const d of[-1,1]){x.beginPath();x.ellipse(128+d*26,34,22,13,d*.45,0,7);x.fill();blob(x,128+d*28,34,6,'#c98a00')}blob(x,128,36,11,'#ffe680')}),
  ginger:xm('Gingerbread',0xb8702e,(x,w,h)=>{x.fillStyle='#a9622a';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=5;x.lineJoin='round';for(const q of[17,57]){x.beginPath();for(let i=0;i<=w;i+=14)x.lineTo(i,q+((i/14)%2?5:-3));x.stroke()}for(let i=28;i<w;i+=40){blob(x,i,37,9,['#ff3b4a','#46e06a','#fff'][(i/40|0)%3]);blob(x,i-3,34,3,'#ffffffaa')}}),
  tree:xm('Christmas Tree',0x1f9a52,(x,w,h)=>{x.fillStyle='#8f1224';x.fillRect(0,0,w,h);for(let i=26;i<w;i+=51){for(const[q,r]of[[22,13],[34,18],[46,23]]){x.fillStyle='#22a455';x.beginPath();x.moveTo(i,q-15);x.lineTo(i+r,q+9);x.lineTo(i-r,q+9);x.closePath();x.fill()}x.fillStyle='#7a4a1c';x.fillRect(i-4,55,8,9);blob(x,i,8,5,'#ffd23f');blob(x,i-6,33,3,'#ffd23f');blob(x,i+7,43,3,'#ff5a6a');blob(x,i-10,50,3,'#7fd0ff')}})});
+// ---------- hundreds of paddles: every design in many colourways ----------
+const hx=c=>parseInt(c.slice(1),16),pshade=(c,t)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16);return Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')}).join('');
+const seeded=key=>{let h=2166136261;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>((h=Math.imul(h^h>>>15,2246822519)+374761393>>>0)/4294967296)};
+// 36 plain colours
+for(const q of'Cherry:e3263a Scarlet:ff4326 Tangerine:ff7a12 Amber:ffae00 Sunflower:ffd60a Lemon:f4ea2a Pear:b8dc28 Apple:66c52b Forest:1c7c3a Mint:4fe0a0 Jade:11a579 Lagoon:0e9aa7 Aqua:22d3ee Sky:55b8ff Cobalt:2255e0 Navy:1b2a6b Indigo:4338ca Grape:7c3aed Lilac:b794f6 Plum:8e2a7a Magenta:e11d8f Flamingo:ff6fae Blush:ffa3b5 Coral:ff6b5e Peach:ffad7a Caramel:c97b2d Chocolate:6f4022 Sand:d9b877 Olive:7d8a24 Slate:5b6b82 Steel:8fa3bf Charcoal:363c47 Jet:14161c Ivory:efe6cf Maroon:7d1830 Ocean:0b5c8c'.split(' ')){
+ const[n,c]=q.split(':'),col='#'+c;PADDLES['c_'+n.toLowerCase()]=solid(n,hx(col),pshade(col,-.22),pshade(col,.22))}
+// 18 patterns, each drawn in 18 two-colour combinations
+const WAYS='Berry:e3263a,ffe3e8 Ocean:0b5c8c,8fe3ff Lime:2f8f2f,c8ff5a Sunset:ff5a1f,ffd60a Grape:4b1d8f,d6b4ff Midnight:12172e,4f8cff Bubblegum:ff4fb0,fff0fa Mint:0f8f72,c9ffe9 Lava:2a0a05,ff6a12 Royal:1f2f9c,ffd23f Mono:17181d,f4f4f4 Peach:ff8a65,fff3d6 Cyber:0b1020,3dffd0 Cocoa:4a2a16,e9c08c Cherry:8a0f24,ff6b7d Skyline:2aa7ff,ffffff Toxic:1c1c1c,b6ff00 Candyfloss:7ad7ff,ff9fd8'.split(' ');
+const poly=(x,f,p)=>{x.fillStyle=f;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
+const star=(x,cx,cy,r,f)=>poly(x,f,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return[cx+Math.cos(a)*q,cy+Math.sin(a)*q]}));
+const wavy=(x,c,y,a,len,n)=>{x.strokeStyle=c;x.lineWidth=n;x.lineJoin='round';x.beginPath();for(let i=-8;i<=264;i+=4)x.lineTo(i,y+a(i/len));x.stroke()};
+const MOTIF={
+ Stripes:(x,a,b)=>stripes(x,256,64,[a,b],34,30),
+ Pinstripe:(x,a,b)=>{for(let i=8;i<256;i+=18){x.fillStyle=b;x.fillRect(i,0,5,64)}},
+ Checks:(x,a,b)=>{x.fillStyle=b;for(let j=0;j<4;j++)for(let i=0;i<16;i++)if((i+j)%2)x.fillRect(i*16,j*16,16,16)},
+ Dots:(x,a,b)=>{for(let j=0;j<3;j++)for(let i=0;i<10;i++)blob(x,i*30+(j%2)*15,12+j*22,8,b)},
+ Zigzag:(x,a,b)=>{for(const y of[20,44])wavy(x,b,y,t=>(Math.abs(t%2-1)-.5)*18,22,8)},
+ Waves:(x,a,b)=>{for(const y of[16,36,56])wavy(x,b,y,t=>Math.sin(t)*7,11,7)},
+ Chevrons:(x,a,b)=>{for(let i=-20;i<280;i+=36)poly(x,b,[[i,0],[i+16,0],[i+40,32],[i+16,64],[i,64],[i+24,32]])},
+ Diamonds:(x,a,b)=>{for(let i=24;i<256;i+=42){poly(x,b,[[i,8],[i+18,36],[i,62],[i-18,36]]);poly(x,a,[[i,24],[i+7,36],[i,48],[i-7,36]])}},
+ Stars:(x,a,b)=>{for(let i=0;i<8;i++)star(x,20+i*31,i%2?44:28,i%2?11:15,b)},
+ Hearts:(x,a,b)=>{for(let i=22;i<256;i+=42){blob(x,i-7,30,9,b);blob(x,i+7,30,9,b);poly(x,b,[[i-15,34],[i+15,34],[i,54]])}},
+ Scales:(x,a,b)=>{x.strokeStyle=b;x.lineWidth=4;for(let j=0;j<6;j++)for(let i=0;i<12;i++){x.beginPath();x.arc(i*26+(j%2)*13,j*13,13,0,Math.PI);x.stroke()}},
+ Bricks:(x,a,b)=>{x.fillStyle=b;for(let j=0;j<4;j++){x.fillRect(0,j*17+10,256,3);for(let i=0;i<8;i++)x.fillRect(i*36+(j%2)*18,j*17-7,3,17)}},
+ Tiger:(x,a,b,R)=>{for(let i=8;i<256;i+=24){const k=R()*12;poly(x,b,[[i,0],[i+13,0],[i+2+k,40]]);poly(x,b,[[i+10,64],[i+22,64],[i+8+k,28]])}},
+ Camo:(x,a,b,R)=>{for(let i=0;i<46;i++){x.fillStyle=[b,pshade(a,-.45),pshade(a,.3)][i%3];x.beginPath();x.ellipse(R()*256,R()*64,8+R()*20,5+R()*9,R()*3,0,7);x.fill()}},
+ Splatter:(x,a,b,R)=>{for(let i=0;i<16;i++){const p=R()*256,q=R()*64,r=3+R()*9;blob(x,p,q,r,b);for(let k=0;k<5;k++){const t=R()*7;blob(x,p+Math.cos(t)*r*1.6,q+Math.sin(t)*r*1.6,1+R()*3,b)}}},
+ Bolts:(x,a,b)=>{for(let i=30;i<250;i+=48)poly(x,b,[[i+6,4],[i-14,36],[i-1,36],[i-8,62],[i+16,26],[i+3,26],[i+16,4]])},
+ Triangles:(x,a,b)=>{for(let i=0;i<10;i++){poly(x,b,[[i*28,64],[i*28+14,34],[i*28+28,64]]);poly(x,pshade(b,-.25),[[i*28+14,0],[i*28+28,30],[i*28+42,0]])}},
+ Rings:(x,a,b)=>{x.strokeStyle=b;x.lineWidth=5;for(let i=10;i<270;i+=34){x.beginPath();x.arc(i,36,15,0,7);x.stroke()}}};
+for(const[m,draw]of Object.entries(MOTIF))for(const w of WAYS){const[n,cs]=w.split(':'),[a,b]=cs.split(',').map(c=>'#'+c),id='p_'+m+'_'+n;
+ PADDLES[id]={n:n+' '+m,r:0,col:hx(a==='#12172e'||a==='#0b1020'||a==='#17181d'||a==='#1c1c1c'||a==='#2a0a05'?b:a),paint:x=>{x.fillStyle=a;x.fillRect(0,0,256,64);draw(x,a,b,seeded(id))}}}
+// glowing: five light styles in ten neons
+const NEONS='Pink:ff3fd0 Red:ff3b4f Orange:ff8a1f Gold:ffd60a Lime:8dff2a Green:2bff8a Teal:22f0e0 Blue:3aa0ff Violet:9a6bff White:eaf6ff'.split(' ');
+const GLOWS={
+ Frame:(x,c)=>{x.strokeStyle=c;x.lineWidth=9;x.strokeRect(6,6,244,52);x.fillStyle=c;x.fillRect(40,30,176,6)},
+ Pulse:(x,c)=>{wavy(x,c,34,t=>(t>5&&t<11)?Math.sin(t*3)*22:0,14,6)},
+ Core:(x,c)=>fill(x,256,64,[pshade(c,-.7),c,'#ffffff',c,pshade(c,-.7)]),
+ Circuit:(x,c,R)=>{x.strokeStyle=c;x.lineWidth=4;for(let i=0;i<9;i++){let p=R()*230,q=8+R()*48;x.beginPath();x.moveTo(p,q);p+=20+R()*30;x.lineTo(p,q);q=8+R()*48;p+=10;x.lineTo(p,q);x.stroke();blob(x,p,q,5,c)}},
+ Sparks:(x,c,R)=>{for(let i=0;i<34;i++){x.globalAlpha=.35+R()*.65;star(x,R()*256,R()*64,3+R()*9,i%4?c:'#ffffff')}x.globalAlpha=1}};
+for(const[g,draw]of Object.entries(GLOWS))for(const q of NEONS){const[n,c]=q.split(':'),col='#'+c,id='g_'+g+'_'+n;
+ PADDLES[id]={n:'Neon '+n+' '+g,r:1,col:hx(col),glow:.8,paint:x=>{x.fillStyle='#0a0f24';x.fillRect(0,0,256,64);draw(x,col,seeded(id))}}}
+// showpieces: metals, gems and night skies
+for(const q of'Silver:c3ccd8 Bronze:b5702c Rose~Gold:e8928a Platinum:aab8c8 Copper:c8603a Emerald:12a866 Ruby:d01c3e Sapphire:1e56d8 Amethyst:8b4fd8 Obsidian:2b2f3f Diamond:a8e4ff Pearl:e8ddea'.split(' ')){
+ const[nm,c]=q.split(':'),n=nm.replace('~',' '),col='#'+c,id='s_'+nm;
+ PADDLES[id]={n,r:2,col:hx(col),glow:.45,paint:x=>{const R=seeded(id);fill(x,256,64,[pshade(col,-.45),pshade(col,.65),col,pshade(col,.8),pshade(col,-.3)]);for(let i=0;i<22;i++)star(x,R()*256,12+R()*52,2+R()*5,'#ffffff');ends(x,256,64,pshade(col,-.55))}}}
+for(const q of'Aurora:04142e,0f8f6a,3dffd0 Supernova:2a0626,c81e5a,ffd60a Nebula:0b0a2e,4a2bc4,ff7ad9 Comet:050a18,12427a,8fe3ff Solar~Flare:2a0800,c8420a,ffe680 Deep~Space:02030a,141a44,ffffff'.split(' ')){
+ const[nm,cs]=q.split(':'),n=nm.replace('~',' '),[a,b,c]=cs.split(',').map(v=>'#'+v),id='s_'+nm;
+ PADDLES[id]={n,r:2,col:hx(c),glow:.7,paint:x=>{const R=seeded(id);fill(x,256,64,[a,b,a,b,a]);for(const y of[24,44])wavy(x,c+'99',y,t=>Math.sin(t+y)*11,26,6);for(let i=0;i<60;i++)blob(x,R()*256,R()*64,.6+R()*1.8,i%6?'#ffffff':c)}}}
+// the shop restocks every Monday; each shelf works through its whole range before repeating
+const localDays=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),week=()=>Math.floor((localDays()+3)/7),restockIn=()=>7-(localDays()+3)%7;
+const SHELVES=[['Colours',8,it=>!it.r&&it.solid],['Patterns',12,it=>!it.r&&!it.solid&&!it.xmas],['Glowing',4,it=>it.r===1],['Showpieces',2,it=>it.r===2]];
+function shelf(i){const[,n,f]=SHELVES[i],R=seeded('shelf'+i),pool=Object.keys(PADDLES).filter(id=>id!=='classic'&&f(PADDLES[id]));
+ for(let k=pool.length-1;k>0;k--){const j=R()*(k+1)|0;[pool[k],pool[j]]=[pool[j],pool[k]]}
+ return Array.from({length:n},(_,k)=>pool[(week()*n+k)%pool.length])}
 const xmasOn=()=>new Date().getMonth()===11;
 const onSale=id=>!PADDLES[id].xmas||xmasOn();
 const skinCache={};
@@ -3059,7 +3114,7 @@ function preview(k,id){const c=document.createElement('canvas');c.width=300;c.he
  return c}
 let shopTab='paddles';
 function itemCard([k,id]){const it=SHOPKINDS[k][1][id],d=document.createElement('div');d.className='item r'+it.r;d.append(preview(k,id));
- d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.xmas?'Christmas':it.solid||id==='classic'?'Colour':'Pattern')+'</small>');
+ d.insertAdjacentHTML('beforeend','<b>'+it.n+'</b><small>'+(it.xmas?'Christmas':it.solid||id==='classic'?'Colour':it.r===2?'Showpiece':it.r===1?'Glowing':'Pattern')+'</small>');
  const b=document.createElement('button');d.append(b);
  if(owns(k,id)){const on=shop.eq[k]===id;b.className='own';b.textContent=on?'Equipped ✓':'Equip';b.onclick=()=>{shop.eq[k]=id;saveShop();sfx('tap');openShop()}}
  else buyButton(b,d,price(it),()=>{shop.own.push(k+':'+id);shop.eq[k]=id;saveShop();confetti(60);sfx('star');openShop()});
@@ -3103,11 +3158,11 @@ function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?
  const note=t=>sc.insertAdjacentHTML('beforeend','<div class="note">'+t+'</div>');
  const grid=(cards,one)=>{const g=document.createElement('div');g.className='grid'+(one?' one':'');g.append(...cards);sc.append(g)};
  const head=t=>sc.insertAdjacentHTML('beforeend','<h3>'+t+'</h3>');
- if(shopTab==='paddles'){note('Every level hides a coin: hit it with your ball to bring it to your end.');
+ if(shopTab==='paddles'){const d=restockIn();note('New stock every Monday: '+(d>1?d+' days':'1 day')+' to go. Every level hides a coin.');
   if(xmasOn()){head('Christmas');note('Seasonal. On sale until 31 December, '+(left>1?left+' days left':'last day')+'. Buy one and it is yours to keep.');grid(all.filter(id=>PADDLES[id].xmas).map(id=>itemCard(['paddle',id])))}
-  for(const[title,f]of[['Colours',it=>!it.r&&it.solid],['Patterns',it=>!it.r&&!it.solid&&!it.xmas],['Glowing',it=>it.r===1],['Showpieces',it=>it.r===2]]){head(title);grid(all.filter(id=>f(PADDLES[id])).map(id=>itemCard(['paddle',id])))}}
- else if(shopTab==='boxes'){note("Blind boxes: a surprise paddle, never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
- else{note('Tap Equip to use something you own.');grid(['classic',...all].filter(id=>owns('paddle',id)).map(id=>itemCard(['paddle',id])))}
+  SHELVES.forEach(([title],i)=>{head(title);grid(shelf(i).map(id=>itemCard(['paddle',id])))})}
+ else if(shopTab==='boxes'){note("A surprise from all "+all.length+" paddles, on the shelf or not. Never one you already have.");grid([boxCard('mystery'),boxCard('gold')],true)}
+ else{note('You own '+all.filter(id=>owns('paddle',id)).length+' of '+all.length+' paddles. Tap Equip to use one.');grid(['classic',...all].filter(id=>owns('paddle',id)).map(id=>itemCard(['paddle',id])))}
  sc.scrollTop=keep}
 const chestReady=()=>shop.chest!==day();
 function openChest(){if(!chestReady()){card('','Daily chest','Already opened today. The next one is ready in '+untilMidnight()+'.','OK',closeCard);$('hero').style.display='none';$('back').style.display='none';return}
