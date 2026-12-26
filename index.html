@@ -3398,11 +3398,16 @@ const siteFlat=(name,w,d,y)=>{const t=new THREE.Texture(IMG[name]);t.needsUpdate
 function treads(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(20,10);x.lineTo(42,32);x.lineTo(20,54);x.stroke();
  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t}
 const BELT={half:1.5,grip:1.15};
+// the picture's chain is short, so its links are repeated upwards until it leaves the screen
+function wreckSprite(w){const im=IMG.wreck,cut=120,link=80,n=24,c=document.createElement('canvas');c.width=im.width;c.height=n*link+im.height-cut;const x=c.getContext('2d');
+ for(let i=0;i<n;i++)x.drawImage(im,0,cut,im.width,link,0,i*link,im.width,link);x.drawImage(im,0,cut,im.width,im.height-cut,0,n*link,im.width,im.height-cut);
+ const t=new THREE.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false}));
+ sp.scale.set(w,w*c.height/c.width,1);sp.center.set(.5,SITE.wreckcy*im.height/c.height);return sp}
 function siteSetup(){site={belts:[],wreck:null,mag:null,t:0,turn:8};
  if(vari===0)for(const[z,dir]of[[-2.7,1],[2.7,-1]]){const base=siteFlat('belt',W*2+.2,BELT.half*2,-.213);base.position.z=z;
   const t=treads();t.repeat.set(7,1);const top=new THREE.Mesh(new THREE.PlaneGeometry(W*2-.5,1.5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
   top.rotation.x=-Math.PI/2;top.position.set(0,-.21,z);table.add(base,top);site.belts.push({z,dir,t,top})}
- if(vari===1){const sp=cutSprite('wreck',2.7,2.7*SITE.wreck);sp.center.set(.5,SITE.wreckcy);sp.material.alphaTest=.2;sp.renderOrder=3;table.add(sp);const sh=puck(1.15);sh.renderOrder=1;table.add(sh);
+ if(vari===1){const sp=wreckSprite(2.7);sp.material.alphaTest=.2;sp.renderOrder=3;table.add(sp);const sh=puck(1.15);sh.renderOrder=1;table.add(sh);
   site.wreck={sp,sh,a:-1.57,x:-3.6,v:0}}
  if(vari===2){const m=siteFlat('magnet',2.3,2.3*SITE.magnet,-.19);table.add(m);const sh=puck(1.35);sh.renderOrder=0;table.add(sh);
   const rings=[0,1,2].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.93,1,64),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=-.2;table.add(r);return r});
