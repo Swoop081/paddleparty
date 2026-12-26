@@ -2484,9 +2484,6 @@ function neonScene(){
  const dark=mat(0x2a1f52,.25),pink=mat(0xff3fa4,.8),blue=mat(0x2fd8ff,.8);
  for(const s of[-1,1]){box(.34,.5,L*2,dark,s*(W+.17),-.03,0,table);for(let i=0;i<14;i++)box(.1,.1,L*2/14-.25,(i&1)?pink:blue,s*(W+.17),.27,-L+(i+.5)*L/7,table);
   for(const z of[-4.2,4.2]){const m=pic(IMG.cab,2.7,.02);m.position.set(s*(W+1.6),-.6,z);world.add(m)}}
- const t=pic(IMG.cab,7.4,.02);t.position.set(0,-1,-L-3.2);world.add(t);
- const g=pic(IMG.boy,1.15,.02);g.position.set(3.2,-.6,-L-.9);world.add(g);
- const d=pic(IMG.fox,1.25,.02);d.position.set(-3.1,-.6,-L-.9);world.add(d);neon.pal=d;neon.man=g;
 }
 function neonFlat(img,w,y,ax=.5){const t=new THREE.Texture(img);t.needsUpdate=true;const geo=new THREE.PlaneGeometry(w,w*img.height/img.width);geo.translate((.5-ax)*w,0,0);
  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=y;return m}
