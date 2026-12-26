@@ -2990,7 +2990,7 @@ function hurry(dt){if(!ours())return;const top=(A.speed+vari*.8)*2;
  for(const b of balls){if(b.carried||b.whirl||b.ufo||b.s>=top)continue;const k=Math.min(top,b.s*(1+.018*dt))/b.s;b.s*=k;b.vx*=k;b.vz*=k}}
 function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);hurry(dt);if(A.theme==='ice')wobble(dt);A.theme==='pirate'?stepPirate(dt):stepMatch(dt)}
 const COUNT=69,LIVE=Math.ceil(COUNT/3),key=n=>(n/3|0)+'-'+n%3;
-const ORDER=[2,4,0,21,22,20,16,9,7,18,14,6,19,17,12,3,15,8,11,10,1,5,13],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
+const ORDER=[2,4,0,21,20,16,9,22,7,14,6,18,12,3,15,19,8,11,10,17,1,5,13],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
 const nextUp=()=>SEQ.find(n=>!beaten(n))??SEQ[0];
 const beaten=n=>!!done[key(n)],unlocked=n=>{const i=SEQ.indexOf(n);return i<1||beaten(n)||beaten(SEQ[i-1])};
 const stars=()=>[...Array(COUNT).keys()].filter(beaten).length;
