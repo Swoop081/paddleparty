@@ -575,13 +575,14 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #pick canvas{display:block;width:100%;margin-bottom:6px;border:2px solid #fff;border-radius:4px}
 #pick p{margin:0;font-size:13px}
 #pick .done{font:400 18px Lil,Fred,sans-serif;background:#ffc31e;color:#3a2400;border:0;border-radius:10px;padding:12px;box-shadow:0 4px 0 #b57400}
+#cshop{width:100%;box-sizing:border-box;margin-top:2px;padding:11px;font:italic 900 18px var(--face);text-transform:uppercase;letter-spacing:1px;cursor:pointer;transform:skewX(-8deg);border-radius:5px;border:3px solid;border-color:#d7ffb8 #5fae3a #3f8420 #b8f08c;background:linear-gradient(#5fd03a,#2f8a1c);color:#fff;text-shadow:0 2px 0 #14460a;box-shadow:0 0 0 2px #0f1c33,0 5px 0 2px #0f1c33}
 </style><div id="mp"><b><i>MATCH POINT</i></b></div><div id="hud"><div id="clock">0:00</div><button class="icon" id="pause" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.5.6 2.3-1.6 2.4 2.4-1.6 2.3.6 1.5 2.6.5v3.4l-2.6.5-.6 1.5 1.6 2.3-2.4 2.4-2.3-1.6-1.5.6-.5 2.6h-3.4l-.5-2.6-1.5-.6-2.3 1.6-2.4-2.4 1.6-2.3-.6-1.5-2.7-.5v-3.4l2.7-.5.6-1.5-1.6-2.3 2.4-2.4 2.3 1.6 1.5-.6zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 000-6.8z"/></svg></button><div id="mid"><div id="name"></div><div id="goal"></div></div><div id="row"><div class="side" id="you"><img id="a1" alt=""><div><span>PLAYER 1</span><b id="s1">0</b><div class="pips" id="p1"></div></div></div><div class="side" id="them"><img id="a2" alt=""><div><span id="l2">PLAYER 2</span><b id="s2">0</b><div class="pips" id="p2"></div></div></div></div></div>
 <div id="aura"></div><canvas id="storm"></canvas><div id="gsnow"></div><div id="windbar"></div><div id="verdict"></div><div id="msg"></div>
 <button class="ctl" id="power"></button><button class="ctl" id="tl">◀ Tilt</button><button class="ctl" id="tr">Tilt ▶</button>
 <div id="shop"></div>
 <div id="map"><div id="fx"></div><div id="top"><img class="logo" alt="Paddle Party"><div id="stars"></div><button id="home" aria-label="Main menu"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button></div><div id="path"></div><div id="dots"></div></div>
 <div id="title-screen" style="display:none"><img id="tbg" alt=""><img class="logo" alt="Paddle Party"><button id="press">Press Start</button></div>
-<div id="home-screen" style="display:none"><img id="hbg" alt=""><img class="logo" alt="Paddle Party"><div id="hstat"></div><nav id="hmenu"></nav></div><div id="menu" style="display:none"><div class="card"><img id="hero" alt=""><div id="big"></div><div class="ribbon"><h1 id="title"></h1></div><p id="info"></p><button id="go"></button><button id="back">Level map</button></div></div>
+<div id="home-screen" style="display:none"><img id="hbg" alt=""><img class="logo" alt="Paddle Party"><div id="hstat"></div><nav id="hmenu"></nav></div><div id="menu" style="display:none"><div class="card"><img id="hero" alt=""><div id="big"></div><div class="ribbon"><h1 id="title"></h1></div><p id="info"></p><button id="go"></button><button id="back">Level map</button><button id="cshop">Shop</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>const ART={"penguin":{"w":175,"h":240,"cols":8,"rows":5,"clips":{"walk":[0,15],"hop":[15,24]},"body":0.85,"src":""},"seal":{"w":154,"h":220,"cols":8,"rows":4,"clips":{"idle":[0,10],"bump":[10,19]},"body":0.805,"src":""},"bear":{"w":162,"h":260,"cols":8,"rows":4,"clips":{"idle":[0,10],"lift":[10,7],"hold":[17,12]},"body":0.908,"src":""}};;
 Object.assign(ART,{"bfront":{"w":160,"h":240,"cols":8,"rows":5,"clips":{"fgrab":[0,15,1],"fheave":[15,23,1]},"body":1.166,"cy":0.0,"src":""},"brear":{"w":132,"h":240,"cols":8,"rows":6,"clips":{"rgrab":[0,18,1],"rheave":[18,27,1]},"body":0.989,"cy":0.28,"src":""}});
@@ -3877,7 +3878,7 @@ function confetti(n,x){for(let i=0;i<n;i++){const c=document.createElement('i');
 function card(big,title,text,go,onGo,back){$('hero').className='';
  $('big').innerHTML=big==='★'?starImg:'';
  const art=PIC['card'+(level*3+vari)];$('hero').style.display=big==='★'||!art?'none':'block';if(art)$('hero').src=art;$('big').style.display=big?'':'none';$('title').textContent=title;$('info').textContent=text;
- $('back').style.display='';$('go').textContent=go;$('go').onclick=onGo;$('back').textContent=back||'Level map';
+ $('back').style.display='';$('cshop').style.display='none';$('go').textContent=go;$('go').onclick=onGo;$('back').textContent=back||'Level map';
  $('menu').style.display='flex';const c=$('menu').firstChild;c.style.animation='none';c.offsetWidth;c.style.animation='';
 }
 const closeCard=()=>$('menu').style.display='none';
@@ -4034,7 +4035,7 @@ function intro(n){sound();const l=n/3|0,v=n%3;pack(ARENAS[l].theme).catch(()=>{}
  card('',ARENAS[l].vars[v][0],chase?'Score Chaser · '+ARENAS[l].name+(chased[key(n)]?'':' · Win to set your time'):lucky?'Random Play · '+ARENAS[l].name:'Level '+num(n)+' · '+ARENAS[l].name+(beaten(n)?' · Star earned':''),'Play',()=>play(l,v),lucky?'Main menu':'');
  $('back').onclick=lucky?homeScreen:showMap;
  const ul=document.createElement('ul');ul.className='rules';for(const t of ARENAS[l].vars[v][1].split('|')){const li=document.createElement('li');li.textContent=t;ul.append(li)}$('info').append(ul);$('info').insertAdjacentHTML('beforeend',chase?chaseLine(n):bestLine(best[key(n)]))}
-function end(won){
+function end(won){setTimeout(()=>{if(view==='end'&&$('menu').style.display!=='none')$('cshop').style.display=''},0);
  $('mp').className='';state='menu';view='end';$('msg').textContent='';msgT=0;tilt=0;controls();
  const n=level*3+vari,first=won&&!lucky&&!chase&&!beaten(n),l=level,v=vari;
  const after=SEQ[SEQ.indexOf(n)+1];
@@ -4342,6 +4343,7 @@ function boxCard(key){const B=BOXES[key],d=document.createElement('div');d.class
  d.insertAdjacentHTML('beforeend','<b>'+B.n+'</b><small>'+B.say+'</small>');const b=document.createElement('button');d.append(b);
  if([0,1,2].every(t=>!boxPool(B,t).length)){b.className='own';b.textContent='You have them all'}else buyButton(b,d,B.cost,()=>openBox(key));
  return d}
+$('cshop').onclick=()=>{sfx('tap');openShop()};
 function openShop(){sound();const el=$('shop'),keep=el.querySelector('.scroll')?.scrollTop||0;
  el.innerHTML='<header><button class="back" aria-label="Back">‹</button><h2>Shop</h2><div class="purse"><i class="coin"></i>'+shop.coins+'</div></header><nav></nav><div class="scroll"></div>';
  el.style.display='flex';el.querySelector('.back').onclick=()=>{sfx('tap');el.style.display='none';shopButtons()};
