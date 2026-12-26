@@ -1934,7 +1934,7 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
 // where the face sits a little off centre, slide the picture so the gear button misses the eyes
-const BD_X={jungle:.522,race:.515};
+const BD_X={jungle:.522,race:.515,gig:.46};
 function bigScene(){backdrop=null;const im=IMG['bd_'+A.theme];if(!im)return;
  backdrop=pic(im,10,0);backdrop.center.x=BD_X[A.theme]||.5;backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
 function treeScene(){
@@ -2391,9 +2391,6 @@ function gigScene(){
  const steel=mat(0x8a93a8,.3),pink=mat(0xff3fa4,.6),blue=mat(0x2fd8ff,.6);
  for(const s of[-1,1]){box(.34,.5,L*2,steel,s*(W+.17),-.03,0,table);for(let i=-4;i<=4;i++){box(.4,.6,.4,(i+(s>0))%2?pink:blue,s*(W+.2),.02,i*L/4.3,table)}
   for(const z of[-4,4]){const m=pic(z<0?IMG.speaker:IMG.spot,.95,.04);m.position.set(s*(W+.75),-.5,z);world.add(m)}}
- const t=pic(IMG.stage,6.8,.06);t.position.set(0,-1,-L-3);world.add(t);
- const g=pic(IMG.star,1.5,.03);g.position.set(2.7,-.6,-L-.9);world.add(g);
- const d=pic(IMG.drummer,1.6,.04);d.position.set(-2.8,-.6,-L-.9);world.add(d);gig.man=g;gig.pal=d;
 }
 function gigSetup(){
  gig={T:0,t:2.5,n:0,drums:[],spk:[],wave:null,dark:null,man:gig&&gig.man,pal:gig&&gig.pal};
