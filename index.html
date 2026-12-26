@@ -478,6 +478,7 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #map #top{background:linear-gradient(#4a5be0,#2a2491);border-bottom:4px solid #ffd83a;box-shadow:0 5px 12px #0008}
 #home,#hud>#pause.icon{border:2px solid #fff;border-radius:10px;background:linear-gradient(#ff77c4,#d42483);box-shadow:0 4px 0 #7d0f4c}
 #map #stars{color:#ffe259;-webkit-text-stroke:6px #3a1670;paint-order:stroke fill}
+.page.santa h2{font-size:27px !important;-webkit-text-stroke-width:6px}
 .page h2{width:max-content;max-width:94%;margin-left:auto!important;margin-right:auto!important;padding:5px 26px 8px;background:linear-gradient(#ff77c4,#c81c78);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%,13px 50%);box-shadow:inset 0 3px 0 #fff7,inset 0 -4px 0 #0004}
 .lv,.lv.lv{border-radius:14px;border-width:4px}.lv .bg{border-radius:9px}
 .lv .num{border:2px solid #fff7c2;border-radius:10px;background:linear-gradient(#ffe259,#ffa000);box-shadow:0 4px 0 #8a4600;color:#3a1c00}
@@ -3207,7 +3208,8 @@ function step(dt){time+=dt;if(cine)return cineStep(dt);tick(dt);hurry(dt);if(A.t
 const COUNT=78,LIVE=Math.ceil(COUNT/3),key=n=>(n/3|0)+'-'+n%3;
 const ORDER=[25,2,4,21,0,23,24,20,16,9,22,7,14,6,18,12,3,15,19,8,11,10,17,1,5,13],SEQ=ORDER.flatMap(l=>[l*3,l*3+1,l*3+2]).filter(n=>n<COUNT),num=n=>SEQ.indexOf(n)+1;
 const nextUp=()=>SEQ.find(n=>!beaten(n))??SEQ[0];
-const beaten=n=>!!done[key(n)],unlocked=n=>{const i=SEQ.indexOf(n);return i<1||beaten(n)||beaten(SEQ[i-1])};
+const TESTING=true; // every level open while testing; set false to lock them in order
+const beaten=n=>!!done[key(n)],unlocked=n=>TESTING||SEQ.indexOf(n)<1||beaten(n)||beaten(SEQ[SEQ.indexOf(n)-1]);
 const stars=()=>[...Array(COUNT).keys()].filter(beaten).length;
 const save=()=>{try{localStorage.setItem('rift',JSON.stringify(done))}catch(e){}};
 let view='map',fresh=null;
