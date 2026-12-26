@@ -2590,8 +2590,6 @@ function mouseIcon(){const a=ART.mouse;if(!a.img)return PIC.peng;const c=documen
 function kitScene(){
  for(const s of[-1,1]){box(.34,.5,L*2,mat(0x2f9e8f,.3),s*(W+.17),-.03,0,table);
   for(const[i,z]of[-7,-2.5,2.5,7].entries()){const u=(i+(s>0?1:0))%2;if(vari===1&&!u)continue;const m=u?pic(IMG.bowl,2.3,.06):pic(IMG.toaster,2.1,.06);if(vari===1&&Math.abs(z)<5)continue;m.position.set(s*(W+1.6),-.85,z);world.add(m)}}
- const t=pic(IMG.toaster,3.4,.06);t.position.set(-3,-.85,-L-1.8);world.add(t);
- const c=actor('mouse',2.7,world);c.position.set(2.6,-.5,-L-.8);c.children[1].visible=false
 }
 function kitSetup(){
  kit={t:1.5,T:0,butter:[],toasters:[],slices:[],flying:[],kernels:[],puffs:[]};
@@ -3246,13 +3244,6 @@ function farmScene(){
  const c=document.createElement('canvas');c.width=512;c.height=256;c.getContext('2d').drawImage(IMG.fence,0,0,512,256);t.image=c;t.repeat.set(8,1);
  const fm=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.35,side:THREE.DoubleSide,color:0xf2f2ee});
  for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.PlaneGeometry(L*2,1.45),fm);f.rotation.set(-.85,-s*Math.PI/2,0,'YXZ');f.position.set(s*(W+.8),.15,0);table.add(f)}
- // barn behind the far end, hay bales down the sides
- const red=mat(0xb8392f,.12),white=mat(0xf4f1ea,.2),roof=mat(0x4d4a52,.1),bz=-L-5.2;
- box(6.4,3.4,2.6,red,0,.2,bz,world);
- const r=new THREE.Mesh(new THREE.CylinderGeometry(3.9,3.9,3,3,1),roof);r.rotation.x=Math.PI/2;r.rotation.y=Math.PI;r.scale.set(1,1,.45);r.position.set(0,2.75,bz);world.add(r);
- box(2,2.2,.1,white,0,-.35,bz+1.32,world);box(1.7,2,.1,mat(0x7a241d,.1),0,-.45,bz+1.36,world);
- for(const a of[-.72,.72]){const k=box(.12,2.3,.06,white,0,-.45,bz+1.42,world);k.rotation.z=a}
- for(const[x,z]of[[-7,-7],[7.2,-3],[-7.3,2],[7,6],[-6.8,8],[6.8,-9.5]]){const h=cyl(.75,1.1,0xe0b64a,x,-.9,z,world);h.rotation.z=Math.PI/2;h.rotation.y=rnd(3)}
 }
 function farmIcon(){const S=FARM.sheep,c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(IMG.sheep,0,0,S.w,S.h,0,6,96,96*S.h/S.w);return c.toDataURL()}
 // ---------- Space: a planet that pulls, rocks that drift, a saucer that steals the ball ----------
