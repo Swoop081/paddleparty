@@ -688,7 +688,7 @@ const ARENAS=[
  {name:'Thick Fog',theme:'fog',bg:0x8a9aa6,floor:0x6b5138,line:0xe8f4f8,rival:0xe8b423,speed:8,need:0,
   vars:[["Fog Banks","Rolling fog hides the ball.|First to 5 wins.",["CAN YOU SEE IT","LOOK SHARP"]],["Lighthouse","The beam sweeps your ball|off its path.|First to 5 wins.",["LIGHTS ON","STAY OUT OF SIGHT"]],["Harbour Traffic","Rowboats and bell buoys|block the way.|First to 5 wins.",["ALL ABOARD","MIND THE BOATS"]]]},
  {name:'Hailstorm',theme:'hail',bg:0x3a4454,floor:0xb9603c,line:0xfff1dc,rival:0x35b46a,speed:8,need:0,
-  vars:[["Falling Hail","Giant hailstones land|and block the way.|First to 5 wins.",["TAKE COVER","LOOK UP"]],["Chimney Tops","Chimneys slide across|the rooftops.|First to 5 wins.",["UP ON THE ROOF","MIND THE BRICKS"]],["Runaway Brollies","Red umbrellas blow across|and bounce your ball.|First to 5 wins.",["HOLD ON TIGHT","WINDY UP HERE"]]]}
+  vars:[["Falling Hail","Giant hailstones land|and block the way.|First to 5 wins.",["TAKE COVER","LOOK UP"]],["Chimney Tops","Chimneys poke up through|the roof tiles.|First to 5 wins.",["UP ON THE ROOF","MIND THE BRICKS"]],["Runaway Brollies","Red umbrellas blow across|and bounce your ball.|First to 5 wins.",["HOLD ON TIGHT","WINDY UP HERE"]]]}
 ];
 const COL=[0xff3355,0x2f7bff,0x22c55e,0xb14dff],GOAL=3.4;
 const W=5,L=9,PZ=8;
@@ -3091,7 +3091,7 @@ const standing=(img,w,cy)=>{const o=pic(img,w,cy);table.add(o);return o};
 function hailSetup(){
  const Z=hail;Object.assign(Z,{T:0,n:0,knocks:0,stones:[],stacks:[],brollies:[],drops:[],next:.3});
  for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),new THREE.MeshBasicMaterial({color:0xcfe6f5,transparent:true,opacity:.6}));m.position.set((Math.random()-.5)*18,Math.random()*9,(Math.random()-.5)*20);m.scale.y=3;table.add(m);Z.drops.push(m)}
- if(vari===1)for(const[z,v,x]of[[-2.6,1.15,-2.5],[2.6,-1.15,2.5]]){const o=standing(IMG.chimney,2.5,0);Z.stacks.push({o,sh:softShadow(x,z,3,1.9),x,z,v,hit:0})}
+ if(vari===1)for(const[x,z]of[[-2.1,-2.2],[2.1,2.2]]){const o=standing(IMG.chimney,4,0);o.position.set(x,-.2,z+1);Z.stacks.push({o,x,z,hit:0,sh:softShadow(x,z+.5,4,2.4)})}
 }
 function dropStone(){const Z=hail;Z.n++;let x,z,t=0;do{x=(Math.random()-.5)*(W*2-3);z=(Math.random()-.5)*8}while(t++<30&&Z.stones.some(r=>Math.hypot(r.x-x,r.z-z)<3.2));
  const o=standing(IMG.stone,2.3,0);Z.stones.push({o,x,z,a:0,hit:0,sh:softShadow(x,z,2.6,1.8),ring:volcDisc(x,z,1.1,0xdff4ff,.4)})}
@@ -3106,7 +3106,7 @@ function hailStep(dt){
    r.ring.material.opacity=r.a<1.1?.2+.3*Math.abs(Math.sin(r.a*11)):0;r.sh.material.opacity=Math.min(1,r.a)*(1-melt);r.sh.scale.setScalar(k*(1-fall*.6));
    if(!r.landed&&fall===0){r.landed=true;if(live){sfx('wall');burst(new THREE.Vector3(r.x,.4,r.z),0xdff4ff)}}
    if(melt>=1){table.remove(r.o);table.remove(r.sh);table.remove(r.ring);Z.stones.splice(i,1)}}}
- for(const c of Z.stacks){c.hit=Math.max(0,c.hit-dt*3);c.x+=c.v*dt;if(Math.abs(c.x)>W-1.3){c.x=Math.sign(c.x)*(W-1.3);c.v=-c.v}c.o.position.set(c.x+Math.sin(c.hit*26)*.07*c.hit,-.2,c.z);c.sh.position.x=c.x}
+ for(const c of Z.stacks){c.hit=Math.max(0,c.hit-dt*3);c.o.position.x=c.x+Math.sin(c.hit*26)*.07*c.hit}
  if(vari===2){if(live&&(Z.next-=dt)<=0&&Z.brollies.length<2){sendBrolly();Z.next=2.4}
   for(let i=Z.brollies.length-1;i>=0;i--){const r=Z.brollies[i];r.hit=Math.max(0,r.hit-dt*3);r.a+=dt;r.x+=r.dir*r.v*dt;const hop=Math.abs(Math.sin(r.a*3.2))*.3;
    r.o.position.set(r.x,-.2+hop,r.z);r.o.material.rotation=Math.sin(r.a*3.2)*.22+r.hit*.4;r.sh.position.x=r.x;r.sh.scale.setScalar(1-hop*.5);r.o.visible=r.sh.visible=Math.abs(r.x)<W+.4;
@@ -3117,7 +3117,7 @@ function hailBall(b,h){
  const bounce=(x,z,R)=>{const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);if(d>=R)return false;const nx=d>.01?dx/d:0,nz=d>.01?dz/d:1,into=b.vx*nx+b.vz*nz;
   q.x=Math.max(-W+.3,Math.min(W-.3,x+nx*(R+.02)));q.z=z+nz*(R+.02);if(into>=0)return false;const vx=b.vx-2*into*nx,vz=b.vz-2*into*nz;if(Math.abs(vz)>.01)b.vz=Math.sign(vz)*Math.abs(b.vz);steer(b,vx,b.vz);jolt();Z.knocks++;return true};
  for(const r of Z.stones)if(r.landed&&r.a<6.6&&bounce(r.x,r.z,1.05)){r.hit=1;say('CLINK!',.35);sfx('wall');burst(q.clone(),0xdff4ff)}
- for(const c of Z.stacks)if(bounce(c.x-.35,c.z,.9)||bounce(c.x+.35,c.z,.9)){c.hit=1;say('CLONK!',.35);sfx('wall');burst(q.clone(),0xc8714a)}
+ for(const c of Z.stacks)if(bounce(c.x-.45,c.z,.95)||bounce(c.x+.45,c.z,.95)){c.hit=1;say('CLONK!',.35);sfx('wall');burst(q.clone(),0xc8714a)}
  for(const r of Z.brollies)if(r.o.visible&&bounce(r.x,r.z,1.2)){r.hit=1;say('BOING!',.35);sfx('spin');burst(q.clone(),0xe0362c)}
 }
 function hailPaint(x,w,h,line,ring){const a=IMG.xfloor,k=Math.max(w/a.width,h/a.height);x.drawImage(a,(w-a.width*k)/2,(h-a.height*k)/2,a.width*k,a.height*k);
