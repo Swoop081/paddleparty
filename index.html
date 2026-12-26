@@ -1934,7 +1934,7 @@ function fitBack(c){const w=innerWidth,h=innerHeight,im=A&&IMG['bd_'+A.theme];if
  const base=(1-at.clone().project(c).y)*h/2,wide=Math.max(w*1.2,base*im.width/im.height);
  backdrop.scale.set(wide*unit,wide*im.height/im.width*unit,1)}
 // where the face sits a little off centre, slide the picture so the gear button misses the eyes
-const BD_X={jungle:.522,race:.515,gig:.46};
+const BD_X={jungle:.522,race:.515,gig:.46,aero:.44};
 function bigScene(){backdrop=null;const im=IMG['bd_'+A.theme];if(!im)return;
  backdrop=pic(im,10,0);backdrop.center.x=BD_X[A.theme]||.5;backdrop.position.set(0,-1.2,-L-.5);world.add(backdrop)}
 function treeScene(){
@@ -2516,9 +2516,6 @@ function aeroIcon(){const a=IMG.pilot;if(!a)return PIC.peng;const c=document.cre
 function aeroScene(){
  const kerb=mat(0xd7dde4,.25),orange=mat(0xff8a1f,.4),lamp=mat(0x3fb8ff,.9);
  for(const s of[-1,1]){box(.34,.5,L*2,kerb,s*(W+.17),-.03,0,table);for(let i=-6;i<=6;i++){box(.36,.54,.5,orange,s*(W+.175),-.02,i*L/6.5,table);if(i<6)box(.14,.14,.14,lamp,s*(W+.17),.3,(i+.5)*L/6.5,table)}}
- const t=pic(IMG.term,9,.02);t.position.set(0,-1,-L-3.4);world.add(t);
- const g=pic(IMG.pilot,1.1,.02);g.position.set(3.3,-.6,-L-.9);world.add(g);
- const d=pic(IMG.pel,1.35,.02);d.position.set(-3.2,-.6,-L-.9);world.add(d);aero.pal=d;aero.man=g;
 }
 // iPhone canvases have no filter, so recolour the red shell by hand
 function aeroPaint(to){const a=IMG.bag,c=document.createElement('canvas');c.width=a.width;c.height=a.height;const x=c.getContext('2d');x.drawImage(a,0,0);if(!to)return c;
