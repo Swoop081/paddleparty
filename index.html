@@ -568,6 +568,7 @@ body.cine #power,body.cine #msg{visibility:hidden}
 #pick{position:fixed;inset:0;z-index:60;background:#060a1ec4;display:flex;align-items:center;justify-content:center;padding:20px}
 #pick .box{width:100%;max-width:360px;max-height:80vh;display:flex;flex-direction:column;gap:12px;background:linear-gradient(#24346e,#141c45);border:3px solid #ffd23f;border-radius:14px;padding:14px;color:#fff;text-align:center}
 #pick h3{margin:0;font:400 24px Lil,Fred,sans-serif;color:#ffd23f}
+#pick input{font:400 20px Lil,Fred,sans-serif;text-transform:uppercase;text-align:center;background:#0d1435;color:#fff;border:3px solid #3b4c8f;border-radius:10px;padding:10px;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text}
 #pick .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #pick .grid button{background:#0d1435;border:3px solid #3b4c8f;border-radius:10px;padding:10px 8px;color:#fff;font:700 12px system-ui,sans-serif}
 #pick .grid button.on{border-color:#3fe06a;background:#12402e}
@@ -1268,7 +1269,7 @@ function startCine(kind,mine,won){
  document.body.classList.add('cine');const p=mine?me:foe;cine={kind,mine,won,p,t:0,dur:kind==='cut'?2.6:4,x:p.position.x};
  if(mine&&helper&&helper.seal.visible){helper.foe.position.set(me.position.x+(me.position.x>0?-2.6:2.6),helper.seal.position.y,L+.5);helper.foe.visible=true;helper.seal.visible=false}
  for(const k of[me,foe].filter(Boolean)){k.userData.b=k.userData.bv=0;bend(k,0,0,0)}
- if(kind==='end'){$('mp').className='';$('msg').textContent='';msgT=0;for(const b of balls)b.m.visible=false;verdict(!foe?'WINNER':won?'PLAYER 1 WINS':'PLAYER 2 WINS',won?'#1668d8':'#e0154a');sfx(won?'win':'lose')}}
+ if(kind==='end'){$('mp').className='';$('msg').textContent='';msgT=0;for(const b of balls)b.m.visible=false;verdict(!foe?'WINNER':won?myName()+' WINS':'PLAYER 2 WINS',won?'#1668d8':'#e0154a');sfx(won?'win':'lose')}}
 function cineStep(dt){
  const c=cine,p=c.p,d=p.userData;c.t+=dt;
  const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
@@ -4093,19 +4094,23 @@ let rivalWears;
 function swatch(skin,c){const q=document.createElement('canvas');q.width=q.height=96;const x=q.getContext('2d'),k=skin&&PADDLES[skin];
  if(k&&k.paint)x.drawImage(skinCanvas(skin),96,0,64,64,0,0,96,96);else{x.fillStyle='#'+new THREE.Color(c).getHexString();x.fillRect(0,0,96,96);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,96,18)}
  return q.toDataURL()}
-function hudPaddles(){$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival);
+const myName=()=>shop.name||'PLAYER 1';
+function hudPaddles(){const n=document.querySelector('#you span');n.textContent=myName();n.style.fontSize='';n.style.whiteSpace='nowrap';
+ // a long name shrinks so it stays clear of the clock
+ for(let f=13;n.offsetWidth&&f>7&&n.getBoundingClientRect().width>76;)n.style.fontSize=--f+'px';$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival);
  // face pictures may still be loading the first time
  if(PADDLES[shop.eq.paddle]?.face||PADDLES[rivalWears]?.face)setTimeout(()=>{$('a1').src=swatch(shop.eq.paddle,0x1478ff);$('a2').src=swatch(rivalWears,A.rival)},500)}
 function changePaddle(id){shop.eq.paddle=id;saveShop();rivalWears=rivalSkin();
  const wear=(m,c,skin)=>{if(!m)return;const old=m.material,k=skin&&PADDLES[skin];m.material=paddleMat(c,skin);m.userData.col=k&&k.paint?k.col:c;old.dispose()};
  wear(me,0x1478ff,id);wear(foe,A.rival,rivalWears);mates.forEach((m,i)=>wear(m,i?A.rival:0x1478ff,i?rivalWears:id));hudPaddles()}
 function pickPaddle(){if(state!=='play')return;state='pause';tilt=0;controls();sfx('tap');
- const o=document.createElement('div');o.id='pick';o.innerHTML='<div class="box"><h3>Your paddles</h3><div class="grid"></div><button class="done">Back to game</button></div>';
+ const o=document.createElement('div');o.id='pick';o.innerHTML='<div class="box"><h3>Your name</h3><input maxlength="10" placeholder="PLAYER 1" aria-label="Your name" autocomplete="off" autocorrect="off" spellcheck="false"><h3>Your paddles</h3><div class="grid"></div><button class="done">Back to game</button></div>';
  const close=()=>{o.remove();state='play';controls()},grid=o.querySelector('.grid');
  for(const id of Object.keys(PADDLES).filter(id=>owns('paddle',id))){const b=document.createElement('button'),c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
   if(PADDLES[id].paint)x.drawImage(skinCanvas(id),0,0);else{x.fillStyle='#1478ff';x.fillRect(0,0,256,64)}
   b.className=shop.eq.paddle===id?'on':'';b.append(c);b.insertAdjacentHTML('beforeend','<span>'+PADDLES[id].n+'</span>');b.onclick=()=>{changePaddle(id);sfx('tap');close()};grid.append(b)}
  if(grid.children.length<2)grid.insertAdjacentHTML('afterend','<p>Win coins to buy more in the Shop.</p>');
+ const inp=o.querySelector('input');inp.value=shop.name||'';inp.oninput=()=>{shop.name=inp.value.toUpperCase().trim();saveShop();hudPaddles()};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')inp.blur()};
  o.onclick=e=>{if(e.target===o)close()};o.querySelector('.done').onclick=close;document.body.append(o)}
 $('a1').onclick=$('a2').onclick=pickPaddle;
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
