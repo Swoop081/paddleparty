@@ -3479,8 +3479,7 @@ function siteScene(){
  const orange=new THREE.MeshStandardMaterial({color:0xff6a1a,roughness:.5}),white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}),dark=new THREE.MeshStandardMaterial({color:0x2b2b30,roughness:.7});
  for(const[x,z]of[[-6.3,-6],[6.4,-2],[-6.4,3],[6.3,6],[-6.2,8.6]]){const g=new THREE.Group();g.position.set(x,-.3,z);
   const base=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),dark),low=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,.45,16),orange),mid=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.3,16),white),top=new THREE.Mesh(new THREE.CylinderGeometry(.06,.18,.45,16),orange);
-  low.position.y=.28;mid.position.y=.65;top.position.y=1.02;g.add(base,low,mid,top);world.add(g)}
- for(const[x,z,w]of[[-8.5,-9,6],[8,-L-6,7],[-5,-L-9,6]]){const sp=cutSprite('crane',w,w*SITE.crane);sp.center.set(.5,.05);sp.position.set(x,-.5,z);world.add(sp)}}
+  low.position.y=.28;mid.position.y=.65;top.position.y=1.02;g.add(base,low,mid,top);world.add(g)}}
 // ---------- Dino Valley: a stomping T-rex, eggs that hatch, a volcano that swallows the ball ----------
 let dino=null;
 function dinoPaint(x,w,h,line,ring){const img=IMG.sand;for(let i=0,y=0;y<h;i++,y+=w){x.save();x.translate(0,y+(i%2?w:0));x.scale(1,i%2?-1:1);x.drawImage(img,0,0,w,w);x.restore()}
