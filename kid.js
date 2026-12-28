@@ -1,19 +1,19 @@
-// The Paddle Kid: Story 1, levels 1-33. HIDDEN until the Gemini art is cut in: open index.html?kid to try.
+// Paddle Idols: Story 1, levels 1-33. HIDDEN until the Gemini art is cut in: open index.html?kid to try.
 // Each thing below is a plain block for now; `art` names the picture that will replace it.
 (()=>{
 const R=Math.random,TAU=Math.PI*2;
 const THEMES=[
- ['Truck Jump',[['Flying Boxes','Boxes tumble off the back of the truck.'],['Runaway Sofa','A sofa slides from side to side.'],['Hit the Brakes','The driver brakes and everything lurches.']]],
- ['Freeway Chase',[['Bike Gang','Motorbikes tear across the road.'],['Sidecar Ram','A sidecar hunts the ball.'],['Falling Signs','Road signs crash down and block your shot.']]],
- ['Mall Smash',[['Shop Windows','Smash a window for an extra ball.'],['Runaway Trolleys','Knock the trolleys out of your way.'],['Glass Lift','A lift rises and drops through the middle.']]],
- ['Monster Trucks',[['Deep Ruts','Ruts drag the ball down their track.'],['Big Wheel','A giant tyre rolls across the arena.'],['Nitro Pads','Hit a pad and the ball takes off.']]],
- ['Rollercoaster',[['Loop the Loop','The loop swings the ball round.'],['Big Drop','The ball races down the drop.'],['Runaway Car','A coaster car rattles around its track.']]],
- ['Demolition Derby',[['Wreck Pile','Crashed cars pile up into walls.'],['Spin Out','A spinning car swats the ball.'],['Tyre Ring','A ring of tyres circles the middle.']]],
- ['Speedboat Escape',[['Wakes','Rolling wakes shove the ball sideways.'],['Ramp Jumps','Ramps launch the ball over the middle.'],['Patrol Boat','A patrol boat cuts across your path.']]],
- ['Skyscraper Crane',[['Swinging Girder','A girder swings across the beam.'],['The Gap','Fall down the gap and the ball drops back anywhere.'],['Crane Hook','The hook grabs the ball and flings it.']]],
- ['Cage Night',[['Closing Cage','The cage walls squeeze in.'],['Flying Chairs','The crowd throws chairs.'],['Live Ropes','The ropes fire the ball back faster.']]],
- ['Dojo on Fire',[['Falling Beams','Burning beams crash down and stay there.'],['Fire Floor','Cross the flames and the ball catches fire.'],['Smoke Out','Smoke swallows the ball.']]],
- ['Last Stand',[['The Goons','Two goons guard the middle.'],['Ace Attacks','Ace charges at every shot.'],['Final Blow','Every hit makes the ball bigger and faster.']]]];
+ ['Tour Bus Ambush',[['Flying Speakers','Speaker cases tumble down the road at you.'],['Runaway Couch','The band couch slides from side to side.'],['Hit the Brakes','The driver brakes and everything lurches.']]],
+ ['Neon City Chase',[['Scooter Swarm','Paparazzi scooters tear across the road.'],['Camera Bike','A camera crew hunts the ball.'],['Falling Neon','Neon signs crash down and block your shot.']]],
+ ['Fan Mall Frenzy',[['Shop Windows','Smash a window for an extra ball.'],['Merch Trolleys','Knock the merch trolleys out of your way.'],['Glass Lift','A lift rises and drops through the middle.']]],
+ ['Mud Festival',[['Deep Ruts','Ruts drag the ball down their track.'],['Giant Beach Ball','The crowd\'s giant ball rolls across the field.'],['Pyro Pads','Hit a pad and the ball takes off.']]],
+ ['Coaster Video Shoot',[['Loop the Loop','The loop swings the ball round.'],['Big Drop','The ball races down the drop.'],['Runaway Car','A coaster car rattles around its track.']]],
+ ['Award Night Crash',[['Falling Lights','Stage lights crash down and pile into walls.'],['Spinning Stage','A spinning catwalk swats the ball.'],['Drum Ring','A ring of drums circles the middle.']]],
+ ['Harbour Getaway',[['Wakes','Rolling wakes shove the ball sideways.'],['Ramp Jumps','Ramps launch the ball over the middle.'],['Paparazzi Boat','A camera boat cuts across your path.']]],
+ ['Billboard Heights',[['Swinging Girder','A girder swings across the beam.'],['The Gap','Fall down the gap and the ball drops back anywhere.'],['Crane Hook','The hook grabs the ball and flings it.']]],
+ ['Dance Battle Cage',[['Closing Cage','The cage walls squeeze in.'],['Flying Mics','Rivals hurl mic stands into the ring.'],['Laser Ropes','The laser ropes fire the ball back faster.']]],
+ ['Studio on Fire',[['Falling Beams','Burning beams crash down and stay there.'],['Fire Floor','Cross the flames and the ball catches fire.'],['Smoke Out','Smoke swallows the ball.']]],
+ ['Final Showdown',[['Backup Dancers','Two dancers guard the middle.'],['Ace Attacks','Ace charges at every shot.'],['The High Note','Every hit makes the ball bigger and faster.']]]];
 const base=ARENAS.length;
 for(const[name,vars]of THEMES)ARENAS.push({name,theme:'pk',bg:0x2a1c30,floor:0x3a3444,line:0xffd97a,rival:0xd8403a,speed:8,need:0,vars:vars.map(([n,d])=>[n,d+'|First to 5 wins.',[n.toUpperCase()+'!','HERE WE GO']])});
 SND_AS.pk='site';
