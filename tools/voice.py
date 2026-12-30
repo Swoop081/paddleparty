@@ -6,10 +6,10 @@ k=Kokoro('build/kokoro-v1.0.onnx','build/voices-v1.0.bin')
 words=[('ready','Ready?'),('go','Go!'),('score','Score!'),('nice','Nice one!'),('match','Match point!'),('winner','Winner!'),('again','Try again!'),('record','New record!')]
 parts=[]
 for key,w in words:
-    a,sr=k.create(w,voice='af_bella',speed=1.05,lang='en-us')
+    a,sr=k.create(w,voice='af_bella',speed=0.9,lang='en-us')
     sf.write(f'build/{key}.wav',a,sr)
     # brighter and higher, with a little pop-studio echo
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'build/{key}.wav','-af',f'asetrate={int(sr*1.36)},aresample={sr},atempo=0.84,highpass=f=140,treble=g=4,aecho=0.8:0.5:45:0.18,apad=pad_dur=0.12,loudnorm=I=-14','-ar','44100',f'build/{key}_p.wav'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'build/{key}.wav','-af',f'asetrate={int(sr*1.36)},aresample={sr},atempo=0.72,highpass=f=140,treble=g=4,aecho=0.8:0.5:45:0.18,apad=pad_dur=0.12,loudnorm=I=-14','-ar','44100',f'build/{key}_p.wav'],check=True)
     b,r=sf.read(f'build/{key}_p.wav');parts+=[b,np.zeros(int(r*.9))]
 sf.write('build/all.wav',np.concatenate(parts),r)
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','build/all.wav','-b:a','128k','build/Voice shouts.mp3'],check=True)
