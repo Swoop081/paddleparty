@@ -4,5 +4,5 @@ Arc 2 Teen Wolf High: Basketball Finals*, Locker Room*, Cafeteria Food Fight*, C
 Arc 3 The Stitched Giant: Spare Parts Workshop*, Power Station*, Runaway Windmill*, Torch Mob Village*, Flower Meadow*, Giant's Wedding*
 Arc 4 The Black Swamp: Lagoon Creature*, Gator Boardwalk*, Witch's Cauldrons*, Zombie Drive-In*, Gravedigger Bowling*
 Arc 5 Unseen Things: Invisible Man's Inn*, Phantom's Opera House*, Mummy's Museum Night*, Headless Horseman*, Gargoyle Rooftops*
-Arc 6 Blood Moon: Monster Carnival*, Ghost Ship Ball, Werewolf Mountain, Monster Mash Disco, The Moon Falls
+Arc 6 Blood Moon: Monster Carnival*, Ghost Ship Ball*, Werewolf Mountain, Monster Mash Disco, The Moon Falls
 (* built. Rock Concert and Neon Arcade move to a later story once these fill 99.)
